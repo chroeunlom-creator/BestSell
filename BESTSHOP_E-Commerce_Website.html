@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BESTSHOP — ហាងសម្លៀកបំពាក់ និងម៉ូដទាន់សម័យ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Khmer:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Noto Sans Khmer', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brandPink: '#E91E63',
+                        brandPinkHover: '#C2185B',
+                        brandDark: '#1F2937',
+                        heroGray: '#F3F4F6',
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        /* Custom subtle scrollbar and clean card transitions */
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        @media print {
+            body > *:not(#print-receipt-zone) {
+                display: none !important;
+            }
+            #print-receipt-zone {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body id="top" class="bg-white text-brandDark antialiased selection:bg-brandPink selection:text-white">
+
+    <!-- Toast Notification Banner (No alert() used anywhere) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[200] flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
+
+    <!-- ==================== 1. TOP NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-200 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Left: Logo + Nav Links -->
+                <div class="flex items-center gap-6 lg:gap-8">
+                    <a href="#top" class="text-xl sm:text-2xl font-black tracking-tight text-brandDark shrink-0">
+                        BEST<span class="text-brandPink">SHOP</span>
+                    </a>
+
+                    <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm font-semibold text-gray-700">
+                        <a href="#top" class="hover:text-brandPink transition-colors">ទំព័រដើម (Home)</a>
+                        <a href="#new-arrivals" class="hover:text-brandPink transition-colors">ហាង (Shop)</a>
+                        <a href="#new-arrivals" data-nav-category="Women's" class="nav-cat-link hover:text-brandPink transition-colors">នារី (Women)</a>
+                        <a href="#new-arrivals" data-nav-category="Men's" class="nav-cat-link hover:text-brandPink transition-colors">បុរស (Men)</a>
+                        <a href="#footer-contact" class="hover:text-brandPink transition-colors">ទំនាក់ទំនង (Contact)</a>
+                    </nav>
+                </div>
+
+                <!-- Right: Search + Actions + Cart -->
+                <div class="flex items-center gap-2 sm:gap-2.5">
+                    <!-- Live Search Input (Desktop/Tablet) -->
+                    <div class="relative hidden sm:block w-44 md:w-52 lg:w-60">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input
+                            id="live-search-input"
+                            type="text"
+                            placeholder="ស្វែងរកទំនិញ... (Search)"
+                            class="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-gray-100 border border-transparent focus:bg-white focus:border-brandPink rounded-full outline-none transition-all"
+                        />
+                        <button
+                            id="clear-search-btn"
+                            type="button"
+                            title="សម្អាតការស្វែងរក"
+                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-brandPink text-xs cursor-pointer"
+                        >
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+
+                    <!-- + Add Product Button -->
+                    <button
+                        id="open-add-product-btn"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-95 shrink-0"
+                    >
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="hidden lg:inline">+ បន្ថែមទំនិញ</span>
+                        <span class="lg:hidden">Add</span>
+                    </button>
+
+                    <!-- Publish Guide Button -->
+                    <button
+                        id="open-publish-guide-btn"
+                        type="button"
+                        class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-gray-100 hover:bg-gray-200 text-brandDark text-xs font-bold transition-colors cursor-pointer shrink-0"
+                        title="របៀបយកដាក់លើវេបសាយ"
+                    >
+                        <i class="fa-solid fa-cloud-arrow-up text-brandPink"></i>
+                        <span class="hidden xl:inline">ដាក់លើវេបសាយ</span>
+                    </button>
+
+                    <!-- Cart Drawer Trigger -->
+                    <button
+                        id="open-cart-btn"
+                        type="button"
+                        aria-label="បើកកន្ត្រកទំនិញ"
+                        class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-pink-50 text-brandDark hover:text-brandPink transition-colors cursor-pointer shrink-0"
+                    >
+                        <i class="fa-solid fa-bag-shopping text-base"></i>
+                        <span
+                            id="cart-count-badge"
+                            class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-brandPink text-white text-[11px] font-extrabold flex items-center justify-center shadow-xs"
+                        >
+                            0
+                        </span>
+                    </button>
+
+                    <!-- Mobile Menu Toggle -->
+                    <button
+                        id="mobile-menu-btn"
+                        type="button"
+                        aria-label="បើកម៉ឺនុយទូរស័ព្ទ"
+                        class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-gray-100 hover:bg-gray-200 text-brandDark cursor-pointer shrink-0"
+                    >
+                        <i class="fa-solid fa-bars text-base"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mobile Search & Collapsible Navigation -->
+            <div id="mobile-drawer" class="hidden md:hidden pb-4 pt-2 border-t border-gray-100 space-y-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input
+                        id="mobile-search-input"
+                        type="text"
+                        placeholder="ស្វែងរកសម្លៀកបំពាក់ ស្បែកជើង..."
+                        class="w-full pl-9 pr-4 py-2 text-sm bg-gray-100 focus:bg-white border border-transparent focus:border-brandPink rounded-full outline-none"
+                    />
+                </div>
+                <div class="flex flex-wrap gap-2 text-xs font-bold">
+                    <a href="#top" class="mobile-nav-link px-3.5 py-2 rounded-full bg-gray-100 hover:bg-brandPink hover:text-white transition-colors">ទំព័រដើម</a>
+                    <a href="#new-arrivals" class="mobile-nav-link px-3.5 py-2 rounded-full bg-gray-100 hover:bg-brandPink hover:text-white transition-colors">ទំនិញថ្មីៗ</a>
+                    <a href="#new-arrivals" data-nav-category="Women's" class="mobile-nav-link nav-cat-link px-3.5 py-2 rounded-full bg-gray-100 hover:bg-brandPink hover:text-white transition-colors">នារី (Women)</a>
+                    <a href="#new-arrivals" data-nav-category="Men's" class="mobile-nav-link nav-cat-link px-3.5 py-2 rounded-full bg-gray-100 hover:bg-brandPink hover:text-white transition-colors">បុរស (Men)</a>
+                    <button id="mobile-publish-guide-btn" type="button" class="px-3.5 py-2 rounded-full bg-pink-50 text-brandPink hover:bg-brandPink hover:text-white transition-colors cursor-pointer">
+                        <i class="fa-solid fa-cloud-arrow-up mr-1"></i>របៀបដាក់លើវេបសាយ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 2. HERO BANNER ==================== -->
+    <section class="bg-heroGray border-b border-gray-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left Copy -->
+                <div class="lg:col-span-6 space-y-4 sm:space-y-5 text-center lg:text-left">
+                    <p class="text-xs sm:text-sm font-bold uppercase tracking-widest text-gray-500">
+                        New Shop Collection • កូឡិចសិនថ្មីប្រចាំរដូវកាល
+                    </p>
+                    <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-gray-900 leading-tight">
+                        Find Your Favorite <span class="text-brandPink">Clothing Collection</span>
+                    </h1>
+                    <p class="text-sm sm:text-base text-gray-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        ស្វែងរកសម្លៀកបំពាក់ទាន់សម័យ ស្បែកជើងប៉ាតា នាឡិកា និងគ្រឿងលម្អគុណភាពខ្ពស់សម្រាប់ទាំងបុរស និងនារី ជាមួយការបញ្ចុះតម្លៃពិសេសរហូតដល់ 40%។
+                    </p>
+                    <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                        <a
+                            href="#new-arrivals"
+                            class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md hover:shadow-lg transition-all"
+                        >
+                            <span>Show Collection</span>
+                            <i class="fa-solid fa-arrow-right text-xs"></i>
+                        </a>
+                        <button
+                            id="hero-add-product-btn"
+                            type="button"
+                            class="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-white hover:bg-gray-50 text-brandDark border border-gray-300 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                        >
+                            <i class="fa-solid fa-plus text-brandPink"></i>
+                            <span>បន្ថែមទំនិញថ្មី</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Showcase Visual -->
+                <div class="lg:col-span-6">
+                    <div class="relative rounded-3xl overflow-hidden bg-white shadow-md border border-gray-200/70 max-w-md sm:max-w-lg mx-auto">
+                        <img
+                            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80"
+                            alt="Find Your Favorite Clothing Collection"
+                            onerror="this.onerror=null;this.src='https://placehold.co/800x600/F3F4F6/1F2937?text=BESTSHOP+Collection';"
+                            class="w-full h-72 sm:h-96 object-cover object-top"
+                        />
+                        <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-xs rounded-2xl p-3.5 shadow-sm border border-gray-100 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-extrabold text-brandPink uppercase">Spring / Summer Edit</div>
+                                <div class="text-xs sm:text-sm font-bold text-gray-900">Up To 40% Off Final Sale Items</div>
+                            </div>
+                            <a href="#deals-section" class="px-3.5 py-2 rounded-full bg-gray-900 hover:bg-brandPink text-white text-xs font-bold shrink-0 transition-colors">
+                                មើលប្រូម៉ូសិន
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3. THREE PROMOTIONAL CARDS ROW ==================== -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Promo Card 1: 50% Off -->
+            <div class="group relative rounded-2xl overflow-hidden bg-amber-50 border border-amber-200/70 shadow-xs hover:shadow-md transition-all">
+                <div class="grid grid-cols-12 items-center min-h-[170px]">
+                    <div class="col-span-7 p-5 space-y-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-brandPink text-white text-[11px] font-extrabold uppercase">
+                            Flash Sale
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-black text-gray-900">50% Off</h3>
+                        <p class="text-xs text-gray-600 leading-relaxed">បញ្ចុះតម្លៃពិសេស 50% លើម៉ូដអាវយឺត និងរ៉ូបនារី។</p>
+                        <button type="button" data-promo-filter="Women's" class="promo-filter-btn inline-flex items-center gap-1 text-xs font-extrabold text-brandPink hover:underline cursor-pointer pt-1">
+                            <span>ទិញឥឡូវនេះ</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                    <div class="col-span-5 h-full">
+                        <img
+                            src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=500&q=80"
+                            alt="50% Off Promo"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x400/FEF3C7/1F2937?text=50%25+OFF';"
+                            class="w-full h-44 object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promo Card 2: New Collection -->
+            <div class="group relative rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shadow-xs hover:shadow-md transition-all">
+                <div class="grid grid-cols-12 items-center min-h-[170px]">
+                    <div class="col-span-7 p-5 space-y-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-gray-900 text-white text-[11px] font-extrabold uppercase">
+                            Just Arrived
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-black text-gray-900">New Collection</h3>
+                        <p class="text-xs text-gray-600 leading-relaxed">ម៉ូដអាវធំ អាវក្រណាត់ និងស្បែកជើងប៉ាតាទាន់សម័យ។</p>
+                        <button type="button" data-promo-filter="All" class="promo-filter-btn inline-flex items-center gap-1 text-xs font-extrabold text-brandPink hover:underline cursor-pointer pt-1">
+                            <span>មើលម៉ូដថ្មី</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                    <div class="col-span-5 h-full">
+                        <img
+                            src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=500&q=80"
+                            alt="New Collection Promo"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x400/F1F5F9/1F2937?text=NEW+IN';"
+                            class="w-full h-44 object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Promo Card 3: Deals -->
+            <div class="group relative rounded-2xl overflow-hidden bg-pink-50/80 border border-pink-200/80 shadow-xs hover:shadow-md transition-all">
+                <div class="grid grid-cols-12 items-center min-h-[170px]">
+                    <div class="col-span-7 p-5 space-y-2">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-brandPink text-white text-[11px] font-extrabold uppercase">
+                            Weekly Deals
+                        </span>
+                        <h3 class="text-xl sm:text-2xl font-black text-gray-900">Best Deals</h3>
+                        <p class="text-xs text-gray-600 leading-relaxed">កញ្ចប់តម្លៃពិសេសប្រចាំសប្តាហ៍ ទាំងបុរស នារី និងគ្រឿងលម្អ។</p>
+                        <a href="#deals-section" class="inline-flex items-center gap-1 text-xs font-extrabold text-brandPink hover:underline pt-1">
+                            <span>ទៅកាន់ Deals</span>
+                            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </a>
+                    </div>
+                    <div class="col-span-5 h-full">
+                        <img
+                            src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=500&q=80"
+                            alt="Deals Promo"
+                            onerror="this.onerror=null;this.src='https://placehold.co/400x400/FCE7F3/1F2937?text=DEALS';"
+                            class="w-full h-44 object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                        />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. NEW ARRIVALS SECTION (20 ITEMS) ==================== -->
+    <section id="new-arrivals" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-gray-900">
+                    New Arrivals <span class="text-sm sm:text-base font-bold text-brandPink ml-1">(ទំនិញថ្មីៗ ២០ មុខ)</span>
+                </h2>
+                <p id="products-summary-text" class="text-xs sm:text-sm text-gray-500 mt-1">កំពុងបង្ហាញទំនិញទាំងអស់</p>
+            </div>
+
+            <!-- Filter Pills & Price Sort -->
+            <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+                <div id="category-filter-pills" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <button type="button" data-category="All" class="cat-pill active-pill px-4 py-2 rounded-full text-xs font-extrabold bg-brandPink text-white shadow-xs transition-all cursor-pointer">
+                        All
+                    </button>
+                    <button type="button" data-category="Women's" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all cursor-pointer">
+                        Women's
+                    </button>
+                    <button type="button" data-category="Men's" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all cursor-pointer">
+                        Men's
+                    </button>
+                    <button type="button" data-category="Shoes" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all cursor-pointer">
+                        Shoes
+                    </button>
+                    <button type="button" data-category="Accessories" class="cat-pill px-4 py-2 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all cursor-pointer">
+                        Accessories
+                    </button>
+                </div>
+
+                <!-- Price Sort Dropdown -->
+                <div class="flex items-center gap-2">
+                    <label for="sort-price-select" class="text-xs font-bold text-gray-500 hidden sm:inline">តម្រៀប:</label>
+                    <select
+                        id="sort-price-select"
+                        class="px-3.5 py-2 rounded-full bg-white border border-gray-300 focus:border-brandPink text-xs font-bold text-gray-800 outline-none cursor-pointer"
+                    >
+                        <option value="default">លំនាំដើម (Default)</option>
+                        <option value="price-asc">តម្លៃ៖ ទាបទៅខ្ពស់ (Price: Low to High)</option>
+                        <option value="price-desc">តម្លៃ៖ ខ្ពស់ទៅទាប (Price: High to Low)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <div id="new-arrivals-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"></div>
+
+        <!-- Empty Search/Filter State -->
+        <div id="empty-products-state" class="hidden text-center py-14 px-4 rounded-3xl bg-gray-50 border border-dashed border-gray-300 mt-4">
+            <div class="w-14 h-14 rounded-full bg-pink-50 text-brandPink flex items-center justify-center mx-auto mb-3 text-xl">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-gray-900">រកមិនឃើញទំនិញដែលអ្នកស្វែងរកទេ</h3>
+            <p class="text-xs sm:text-sm text-gray-500 mt-1 mb-4">សាកល្បងប្ដូរពាក្យស្វែងរក ឬជ្រើសរើសប្រភេទទំនិញផ្សេង។</p>
+            <button
+                id="reset-filters-btn"
+                type="button"
+                class="px-5 py-2.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs font-bold cursor-pointer"
+            >
+                បង្ហាញទំនិញទាំងអស់វិញ
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== 5. DEALS OF THE WEEK BANNER ==================== -->
+    <section id="deals-section" class="bg-heroGray border-y border-gray-200 py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+                <!-- Left Countdown & Offer -->
+                <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-brandPink/10 text-brandPink text-xs font-extrabold uppercase tracking-wider">
+                        <i class="fa-solid fa-fire"></i>
+                        <span>Limited Time Offer • ប្រូម៉ូសិនពិសេស</span>
+                    </span>
+                    <h2 class="text-2xl sm:text-4xl font-black text-gray-900">
+                        Deals Of The Week
+                    </h2>
+                    <p class="text-sm sm:text-base text-gray-600 max-w-xl mx-auto lg:mx-0 leading-relaxed">
+                        ទទួលបានការបញ្ចុះតម្លៃពិសេសសម្រាប់សប្តាហ៍នេះលើឈុតអាវរងា និងម៉ូដសម្លៀកបំពាក់ពេញនិយម។ កុំឱ្យឱកាសនេះកន្លងផុតទៅ!
+                    </p>
+
+                    <!-- Countdown Boxes -->
+                    <div class="grid grid-cols-4 gap-2.5 sm:gap-4 max-w-md mx-auto lg:mx-0 pt-1">
+                        <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-gray-200/80 text-center">
+                            <div id="cd-days" class="text-xl sm:text-3xl font-black text-brandPink">03</div>
+                            <div class="text-[11px] sm:text-xs font-bold text-gray-500 uppercase mt-0.5">ថ្ងៃ (Days)</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-gray-200/80 text-center">
+                            <div id="cd-hours" class="text-xl sm:text-3xl font-black text-gray-900">14</div>
+                            <div class="text-[11px] sm:text-xs font-bold text-gray-500 uppercase mt-0.5">ម៉ោង (Hours)</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-gray-200/80 text-center">
+                            <div id="cd-minutes" class="text-xl sm:text-3xl font-black text-gray-900">28</div>
+                            <div class="text-[11px] sm:text-xs font-bold text-gray-500 uppercase mt-0.5">នាទី (Mins)</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-xs border border-gray-200/80 text-center">
+                            <div id="cd-seconds" class="text-xl sm:text-3xl font-black text-brandPink">45</div>
+                            <div class="text-[11px] sm:text-xs font-bold text-gray-500 uppercase mt-0.5">វិនាទី (Secs)</div>
+                        </div>
+                    </div>
+
+                    <div class="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-3">
+                        <button
+                            id="deal-add-to-cart-btn"
+                            type="button"
+                            class="px-7 py-3.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                        >
+                            ទិញឈុតប្រូម៉ូសិន ($38.00)
+                        </button>
+                        <button
+                            id="deal-quick-view-btn"
+                            type="button"
+                            class="px-5 py-3.5 rounded-full bg-white hover:bg-gray-50 text-gray-800 border border-gray-300 text-xs sm:text-sm font-bold transition-colors cursor-pointer"
+                        >
+                            មើលព័ត៌មានលម្អិត
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Featured Deal Highlight Card -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl p-5 shadow-md border border-gray-200/80">
+                        <div class="relative rounded-2xl overflow-hidden mb-4">
+                            <img
+                                src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=800&q=80"
+                                alt="Weekly Featured Jacket Deal"
+                                onerror="this.onerror=null;this.src='https://placehold.co/700x500/FCE7F3/1F2937?text=DEAL+OF+THE+WEEK';"
+                                class="w-full h-64 sm:h-72 object-cover"
+                            />
+                            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-brandPink text-white text-xs font-extrabold">
+                                Save 35%
+                            </span>
+                        </div>
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <div class="text-xs font-bold text-gray-400 uppercase">Weekly Highlight</div>
+                                <h3 class="text-lg font-extrabold text-gray-900">Classic Urban Overcoat</h3>
+                                <p class="text-xs text-gray-500 mt-0.5">អាវក្រៅម៉ូដទាន់សម័យ ក្រណាត់ទន់ស្រួលពាក់</p>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <div class="text-lg font-black text-brandPink">$38.00</div>
+                                <div class="text-xs text-gray-400 line-through">$58.00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6A. FEATURED PRODUCTS GRID ==================== -->
+    <section id="featured" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-gray-900">
+                    Featured Products <span class="text-sm sm:text-base font-bold text-brandPink ml-1">(ទំនិញពិសេសលក់ដាច់)</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1">ជម្រើសសម្លៀកបំពាក់ និងគ្រឿងលម្អដែលអតិថិជនពេញនិយមបំផុត</p>
+            </div>
+            <a href="#new-arrivals" class="text-xs sm:text-sm font-extrabold text-brandPink hover:underline inline-flex items-center gap-1">
+                <span>មើលទំនិញទាំងអស់</span>
+                <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+        </div>
+
+        <div id="featured-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- ==================== 6B. FROM THE BLOG SECTION (4 CARDS) ==================== -->
+    <section id="blog" class="bg-gray-50 border-t border-gray-200 py-12 sm:py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-black text-gray-900">
+                    From The Blog <span class="text-brandPink">• ប្លុកម៉ូដ និងទាន់សម័យ</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1.5">
+                    គន្លឹះផ្គូផ្គងសម្លៀកបំពាក់ ជ្រើសរើសស្បែកជើង និងនិន្នាការម៉ូដថ្មីៗ
+                </p>
+            </div>
+
+            <div id="blog-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 10. NEWSLETTER & MULTI-COLUMN FOOTER ==================== -->
+    <footer id="footer-contact" class="bg-gray-950 text-white pt-14 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Newsletter Box -->
+            <div class="bg-gray-900 border border-gray-800 rounded-3xl p-6 sm:p-8 mb-12 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-1 max-w-lg">
+                    <h3 class="text-lg sm:text-xl font-black text-white">
+                        Sign Up To Newsletter <span class="text-brandPink">• ចុះឈ្មោះទទួលប្រូម៉ូសិន</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-gray-400">
+                        ទទួលបានព័ត៌មានទំនិញមកដល់ថ្មី និងកូដបញ្ចុះតម្លៃពិសេសមុនគេរៀងរាល់សប្តាហ៍។
+                    </p>
+                </div>
+                <form id="newsletter-form" class="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto lg:min-w-[420px]">
+                    <input
+                        id="newsletter-email-input"
+                        type="email"
+                        required
+                        placeholder="បញ្ចូលអ៊ីមែលរបស់អ្នក (Enter your email)..."
+                        class="flex-1 px-4 py-3 rounded-full bg-gray-800 border border-gray-700 focus:border-brandPink text-xs sm:text-sm text-white placeholder-gray-400 outline-none"
+                    />
+                    <button
+                        type="submit"
+                        class="px-6 py-3 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider transition-colors cursor-pointer shrink-0"
+                    >
+                        SUBSCRIBE
+                    </button>
+                </form>
+            </div>
+
+            <!-- Multi-Column Footer Links -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-gray-800">
+                <!-- Brand Info -->
+                <div class="space-y-3">
+                    <a href="#top" class="text-2xl font-black tracking-tight text-white inline-block">
+                        BEST<span class="text-brandPink">SHOP</span>
+                    </a>
+                    <p class="text-xs text-gray-400 leading-relaxed">
+                        ហាងលក់សម្លៀកបំពាក់ ស្បែកជើង និងគ្រឿងលម្អទាន់សម័យ គុណភាពល្អ តម្លៃសមរម្យ និងសេវាដឹកជញ្ជូនរហ័សទូទាំងប្រទេសកម្ពុជា។
+                    </p>
+                    <div class="flex items-center gap-2.5 pt-1">
+                        <a href="#top" aria-label="Facebook" class="w-9 h-9 rounded-full bg-gray-800 hover:bg-brandPink flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-brands fa-facebook-f"></i>
+                        </a>
+                        <a href="#top" aria-label="Instagram" class="w-9 h-9 rounded-full bg-gray-800 hover:bg-brandPink flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-brands fa-instagram"></i>
+                        </a>
+                        <a href="#top" aria-label="TikTok" class="w-9 h-9 rounded-full bg-gray-800 hover:bg-brandPink flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-brands fa-tiktok"></i>
+                        </a>
+                        <a href="#top" aria-label="Telegram" class="w-9 h-9 rounded-full bg-gray-800 hover:bg-brandPink flex items-center justify-center text-xs transition-colors">
+                            <i class="fa-brands fa-telegram"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Information -->
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Information (ព័ត៌មាន)</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-400">
+                        <li><a href="#top" class="hover:text-brandPink transition-colors">អំពីយើង (About Us)</a></li>
+                        <li><a href="#new-arrivals" class="hover:text-brandPink transition-colors">ទំនិញមកដល់ថ្មី (New Arrivals)</a></li>
+                        <li><a href="#featured" class="hover:text-brandPink transition-colors">ទំនិញពិសេស (Featured Products)</a></li>
+                        <li><a href="#blog" class="hover:text-brandPink transition-colors">ប្លុកម៉ូដសម្លៀកបំពាក់ (Fashion Blog)</a></li>
+                        <li>
+                            <button type="button" id="footer-publish-guide-btn" class="hover:text-brandPink transition-colors cursor-pointer text-left">
+                                របៀបយកដាក់លើវេបសាយ (Publish Guide)
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Useful Links -->
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Useful Links (តំណភ្ជាប់មានប្រយោជន៍)</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-400">
+                        <li><a href="#deals-section" class="hover:text-brandPink transition-colors">ប្រូម៉ូសិនប្រចាំសប្តាហ៍ (Deals Of The Week)</a></li>
+                        <li><button type="button" id="footer-open-cart-btn" class="hover:text-brandPink transition-colors cursor-pointer text-left">កន្ត្រកទំនិញរបស់ខ្ញុំ (Shopping Cart)</button></li>
+                        <li><button type="button" id="footer-add-product-btn" class="hover:text-brandPink transition-colors cursor-pointer text-left">បន្ថែមទំនិញថ្មី (+ Add Product)</button></li>
+                        <li><a href="#new-arrivals" class="hover:text-brandPink transition-colors">តារាងទំហំ (Size Guide S/M/L/XL)</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact & Support -->
+                <div>
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-white mb-4">Contact &amp; Support (ទំនាក់ទំនង)</h4>
+                    <ul class="space-y-2.5 text-xs text-gray-400">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-location-dot text-brandPink mt-0.5"></i>
+                            <span>ផ្លូវ ២៧១ សង្កាត់ទឹកថ្លា ខណ្ឌសែនសុខ រាជធានីភ្នំពេញ</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-phone text-brandPink"></i>
+                            <span>+855 12 345 678 / +855 98 765 432</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-envelope text-brandPink"></i>
+                            <span>support@bestshop-cambodia.com</span>
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <i class="fa-solid fa-clock text-brandPink"></i>
+                            <span>បើកលក់រៀងរាល់ថ្ងៃ៖ 8:00 AM – 9:00 PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+                <p>© <span id="current-year">2026</span> BESTSHOP. រក្សាសិទ្ធិគ្រប់យ៉ាង (All rights reserved).</p>
+                <p>គាំទ្រការទូទាត់ KHQR / Bakong, ABA Pay, Wing, ACLEDA &amp; Cards</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODAL 1: PRODUCT QUICK-VIEW ==================== -->
+    <div id="quick-view-modal" class="fixed inset-0 z-[100] hidden items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl relative my-auto border border-gray-100">
+            <button
+                id="qv-close-btn"
+                type="button"
+                aria-label="បិទផ្ទាំងមើលទំនិញ"
+                class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-gray-100 hover:bg-brandPink text-gray-700 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="bg-gray-100 flex items-center justify-center p-4 sm:p-6">
+                    <img
+                        id="qv-image"
+                        src=""
+                        alt="Product preview"
+                        class="w-full h-64 sm:h-80 object-cover rounded-2xl shadow-xs"
+                    />
+                </div>
+
+                <div class="p-6 sm:p-7 flex flex-col justify-between space-y-4">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2 pr-6">
+                            <span id="qv-category" class="px-3 py-0.5 rounded-full bg-pink-50 text-brandPink text-xs font-extrabold"></span>
+                            <div id="qv-rating" class="text-amber-400 text-xs"></div>
+                        </div>
+                        <h3 id="qv-title" class="text-xl font-black text-gray-900"></h3>
+                        <p id="qv-description" class="text-xs sm:text-sm text-gray-600 leading-relaxed"></p>
+                        <div class="flex items-baseline gap-2.5 pt-1">
+                            <span id="qv-price" class="text-2xl font-black text-brandPink"></span>
+                            <span id="qv-old-price" class="text-sm text-gray-400 line-through"></span>
+                        </div>
+
+                        <!-- Size Selector -->
+                        <div class="pt-2">
+                            <label class="block text-xs font-extrabold text-gray-700 mb-2">ជ្រើសរើសទំហំ (Select Size):</label>
+                            <div id="qv-sizes-container" class="flex flex-wrap gap-2"></div>
+                        </div>
+
+                        <!-- Quantity Selector -->
+                        <div class="pt-2 flex items-center gap-3">
+                            <span class="text-xs font-extrabold text-gray-700">ចំនួន (Qty):</span>
+                            <div class="inline-flex items-center border border-gray-300 rounded-full overflow-hidden">
+                                <button id="qv-qty-minus" type="button" class="w-8 h-8 flex items-center justify-center text-gray-700 hover:bg-gray-100 cursor-pointer">
+                                    <i class="fa-solid fa-minus text-xs"></i>
+                                </button>
+                                <span id="qv-qty-value" class="px-3 text-xs font-extrabold">1</span>
+                                <button id="qv-qty-plus" type="button" class="w-8 h-8 flex items-center justify-center text-gray-700 hover:bg-gray-100 cursor-pointer">
+                                    <i class="fa-solid fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button
+                        id="qv-add-to-cart-btn"
+                        type="button"
+                        class="w-full py-3.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                    >
+                        <i class="fa-solid fa-bag-shopping mr-1.5"></i>
+                        <span>បន្ថែមចូលកន្ត្រក (Add to Cart)</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: + ADD PRODUCT ==================== -->
+    <div id="add-product-modal" class="fixed inset-0 z-[110] hidden items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative my-auto border border-gray-100">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-2xl bg-brandPink text-white flex items-center justify-center">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-gray-900">បន្ថែមទំនិញថ្មី (+ Add Product)</h3>
+                        <p class="text-[11px] text-gray-500">បញ្ចូលព័ត៌មានទំនិញ និងរូបភាព ដើម្បីដាក់បង្ហាញលើវេបសាយភ្លាមៗ</p>
+                    </div>
+                </div>
+                <button
+                    id="add-product-close-btn"
+                    type="button"
+                    aria-label="បិទផ្ទាំងបន្ថែមទំនិញ"
+                    class="w-9 h-9 rounded-full bg-white text-gray-500 hover:text-brandPink flex items-center justify-center border border-gray-200 cursor-pointer"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="add-product-form" class="p-6 max-h-[82vh] overflow-y-auto space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="new-prod-name" class="block text-xs font-extrabold text-gray-700 mb-1.5">ឈ្មោះទំនិញ (Product Name) *</label>
+                        <input
+                            id="new-prod-name"
+                            type="text"
+                            required
+                            placeholder="ឧទាហរណ៍៖ Oversized Linen Shirt"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label for="new-prod-category" class="block text-xs font-extrabold text-gray-700 mb-1.5">ប្រភេទទំនិញ (Category) *</label>
+                        <select
+                            id="new-prod-category"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm font-bold outline-none bg-white"
+                        >
+                            <option value="Women's">Women's (នារី)</option>
+                            <option value="Men's">Men's (បុរស)</option>
+                            <option value="Shoes">Shoes (ស្បែកជើង)</option>
+                            <option value="Accessories">Accessories (គ្រឿងលម្អ)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="new-prod-price" class="block text-xs font-extrabold text-gray-700 mb-1.5">តម្លៃលក់ USD ($) *</label>
+                        <input
+                            id="new-prod-price"
+                            type="number"
+                            step="0.01"
+                            min="1"
+                            required
+                            placeholder="29.00"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label for="new-prod-old-price" class="block text-xs font-extrabold text-gray-700 mb-1.5">តម្លៃដើម USD ($) (ស្រេចចិត្ត)</label>
+                        <input
+                            id="new-prod-old-price"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            placeholder="39.00"
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none"
+                        />
+                    </div>
+                </div>
+
+                <!-- Sizes Selection -->
+                <div>
+                    <label class="block text-xs font-extrabold text-gray-700 mb-1.5">ទំហំដែលមាន (Sizes):</label>
+                    <div id="new-prod-sizes" class="flex flex-wrap gap-2">
+                        <button type="button" data-size="S" class="new-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-brandPink bg-pink-50 text-brandPink cursor-pointer">S</button>
+                        <button type="button" data-size="M" class="new-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-brandPink bg-pink-50 text-brandPink cursor-pointer">M</button>
+                        <button type="button" data-size="L" class="new-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-brandPink bg-pink-50 text-brandPink cursor-pointer">L</button>
+                        <button type="button" data-size="XL" class="new-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-gray-300 bg-white text-gray-600 cursor-pointer">XL</button>
+                    </div>
+                </div>
+
+                <!-- Image Upload + Quick Presets + Live Preview -->
+                <div class="bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <label for="new-prod-file" class="text-xs font-extrabold text-gray-800">
+                            បង្ហោះរូបភាពពីឧបករណ៍ (Upload Image) ឬ ជ្រើសរើសរូបគំរូ៖
+                        </label>
+                        <input
+                            id="new-prod-file"
+                            type="file"
+                            accept="image/*"
+                            class="text-xs text-gray-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-brandPink file:text-white hover:file:bg-brandPinkHover cursor-pointer"
+                        />
+                    </div>
+
+                    <div id="preset-images-row" class="grid grid-cols-6 gap-2"></div>
+
+                    <div class="flex items-center gap-4 pt-1">
+                        <img
+                            id="new-prod-preview"
+                            src="https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=400&q=80"
+                            alt="Live preview"
+                            onerror="this.onerror=null;this.src='https://placehold.co/200x200/F3F4F6/1F2937?text=Preview';"
+                            class="w-20 h-20 rounded-xl object-cover border border-gray-200 bg-white shrink-0"
+                        />
+                        <div class="text-xs text-gray-500">
+                            <div class="font-bold text-gray-800">Live Image Preview</div>
+                            <p class="mt-0.5">រូបភាពនឹងបង្ហាញភ្លាមៗនៅពេលអ្នក Upload ឬចុចរើសរូបគំរូ។</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="new-prod-desc" class="block text-xs font-extrabold text-gray-700 mb-1.5">ការពិពណ៌នា (Description)</label>
+                    <textarea
+                        id="new-prod-desc"
+                        rows="2"
+                        placeholder="បញ្ជាក់ពីគុណភាពក្រណាត់ ពណ៌ ឬការប្រើប្រាស់..."
+                        class="w-full px-3.5 py-2 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none"
+                    ></textarea>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3 border-t border-gray-100">
+                    <button
+                        id="add-product-cancel-btn"
+                        type="button"
+                        class="px-5 py-2.5 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold cursor-pointer"
+                    >
+                        បោះបង់
+                    </button>
+                    <button
+                        type="submit"
+                        class="px-6 py-2.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs font-extrabold uppercase tracking-wider shadow-md cursor-pointer"
+                    >
+                        រក្សាទុកទំនិញ
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: BLOG READER MODAL ==================== -->
+    <div id="blog-modal" class="fixed inset-0 z-[115] hidden items-center justify-center p-3 sm:p-5 bg-black/65 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative my-auto border border-gray-100">
+            <button
+                id="blog-close-btn"
+                type="button"
+                aria-label="បិទអត្ថបទប្លុក"
+                class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-white/90 hover:bg-brandPink text-gray-800 hover:text-white flex items-center justify-center shadow-xs cursor-pointer"
+            >
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <img id="blog-modal-img" src="" alt="Blog cover" class="w-full h-56 sm:h-64 object-cover" />
+            <div class="p-6 space-y-3">
+                <div id="blog-modal-date" class="text-xs font-bold text-brandPink"></div>
+                <h3 id="blog-modal-title" class="text-xl font-black text-gray-900"></h3>
+                <div id="blog-modal-body" class="text-xs sm:text-sm text-gray-600 leading-relaxed space-y-2.5 max-h-64 overflow-y-auto"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: HOW TO PUBLISH GUIDE ==================== -->
+    <div id="publish-guide-modal" class="fixed inset-0 z-[125] hidden items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl relative my-auto border border-gray-100">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-brandPink text-white flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-black text-gray-900">
+                            របៀបយកដាក់លើវេបសាយ (How to Publish)
+                        </h3>
+                        <p class="text-[11px] text-gray-500">រក្សាទុកជា <code class="font-mono text-brandPink">index.html</code> ហើយបង្ហោះឡើងអ៊ីនធឺណិតយ៉ាងងាយ</p>
+                    </div>
+                </div>
+                <button
+                    id="publish-guide-close-btn"
+                    type="button"
+                    aria-label="បិទផ្ទាំងណែនាំ"
+                    class="w-9 h-9 rounded-full bg-white text-gray-500 hover:text-brandPink flex items-center justify-center border border-gray-200 cursor-pointer"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 max-h-[82vh] overflow-y-auto space-y-6">
+                <!-- Step 1: Save as index.html -->
+                <div class="bg-pink-50/60 border border-pink-100 rounded-2xl p-4 sm:p-5 space-y-2.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <h4 class="text-sm font-extrabold text-gray-900">
+                            ជំហានទី១៖ រក្សាទុកជាឯកសារ <code class="font-mono bg-white px-2 py-0.5 rounded-md border border-pink-200 text-brandPink">index.html</code>
+                        </h4>
+                        <button
+                            id="copy-html-source-btn"
+                            type="button"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white hover:bg-brandPink text-gray-800 hover:text-white border border-gray-300 hover:border-brandPink text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
+                        >
+                            <i class="fa-regular fa-copy"></i>
+                            <span>ចម្លងកូដ HTML ទាំងមូល</span>
+                        </button>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 text-xs sm:text-sm text-gray-700 leading-relaxed">
+                        <li>ចម្លងកូដ HTML ទាំងអស់ រួច Paste ដាក់ក្នុង Notepad, TextEdit ឬ VS Code។</li>
+                        <li>រក្សាទុក (Save As) ដោយដាក់ឈ្មោះថា <code class="font-mono font-bold text-brandPink">index.html</code> (ជ្រើសរើស All Files / UTF-8)។</li>
+                        <li>ចុចបើក <code class="font-mono">index.html</code> ក្នុង Browser ដើម្បីសាកល្បងមើល។</li>
+                    </ol>
+                </div>
+
+                <!-- Step 2: Hosting Tabs -->
+                <div>
+                    <h4 class="text-sm font-extrabold text-gray-900 mb-3">
+                        ជំហានទី២៖ ជ្រើសរើសកន្លែងដាក់វេបសាយ (Hosting Platforms)
+                    </h4>
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+                        <button type="button" data-publish-tab="netlify" class="publish-tab-btn py-2.5 px-3 rounded-2xl border-2 border-brandPink bg-pink-50/70 text-xs font-extrabold text-gray-900 cursor-pointer">
+                            Netlify Drop
+                        </button>
+                        <button type="button" data-publish-tab="github" class="publish-tab-btn py-2.5 px-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer">
+                            GitHub Pages
+                        </button>
+                        <button type="button" data-publish-tab="vercel" class="publish-tab-btn py-2.5 px-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer">
+                            Vercel
+                        </button>
+                        <button type="button" data-publish-tab="cpanel" class="publish-tab-btn py-2.5 px-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer">
+                            cPanel / Hosting
+                        </button>
+                    </div>
+
+                    <div id="publish-panel-netlify" class="publish-tab-panel bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs sm:text-sm text-gray-700 space-y-1.5">
+                        <div class="font-extrabold text-gray-900">Netlify Drop (ងាយស្រួលបំផុត)</div>
+                        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+                            <li>ដាក់ <code class="font-mono text-brandPink">index.html</code> នៅក្នុង Folder មួយ (ឧទាហរណ៍៖ <code class="font-mono">bestshop</code>)។</li>
+                            <li>ចូលទៅ <strong>app.netlify.com/drop</strong> រួចអូស Folder ទម្លាក់ចូល។</li>
+                            <li>រង់ចាំបន្តិច អ្នកនឹងទទួលបាន Link វេបសាយភ្លាមៗ។</li>
+                        </ol>
+                    </div>
+
+                    <div id="publish-panel-github" class="publish-tab-panel hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs sm:text-sm text-gray-700 space-y-1.5">
+                        <div class="font-extrabold text-gray-900">GitHub Pages (ឥតគិតថ្លៃ)</div>
+                        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+                            <li>បង្កើត Repository ថ្មីលើ <strong>github.com</strong> រួច Upload ឯកសារ <code class="font-mono text-brandPink">index.html</code>។</li>
+                            <li>ចូលទៅ <strong>Settings &rarr; Pages</strong> ហើយជ្រើស Branch <strong>main</strong> និង <strong>/ (root)</strong> រួចចុច Save។</li>
+                            <li>បើក Link <code class="font-mono text-brandPink">https://username.github.io/repo-name/</code>។</li>
+                        </ol>
+                    </div>
+
+                    <div id="publish-panel-vercel" class="publish-tab-panel hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs sm:text-sm text-gray-700 space-y-1.5">
+                        <div class="font-extrabold text-gray-900">Vercel</div>
+                        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+                            <li>ចូល <strong>vercel.com</strong> ហើយចុច <strong>Add New &rarr; Project</strong>។</li>
+                            <li>បង្ហោះ Folder ដែលមាន <code class="font-mono text-brandPink">index.html</code> ឬភ្ជាប់ជាមួយ GitHub Repository។</li>
+                            <li>ចុច <strong>Deploy</strong> ដើម្បីទទួលបាន Link <code class="font-mono text-brandPink">.vercel.app</code>។</li>
+                        </ol>
+                    </div>
+
+                    <div id="publish-panel-cpanel" class="publish-tab-panel hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs sm:text-sm text-gray-700 space-y-1.5">
+                        <div class="font-extrabold text-gray-900">Web Hosting / cPanel</div>
+                        <ol class="list-decimal list-inside space-y-1 leading-relaxed">
+                            <li>ចូល <strong>cPanel &rarr; File Manager</strong> រួចចូលទៅ Folder <code class="font-mono text-brandPink">public_html</code>។</li>
+                            <li>ចុច <strong>Upload</strong> ហើយបង្ហោះឯកសារ <code class="font-mono text-brandPink">index.html</code> ចូលទៅក្នុងនោះ។</li>
+                            <li>ចូល Domain ផ្ទាល់ខ្លួនរបស់អ្នក ដើម្បីមើលវេបសាយ។</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <button
+                    id="publish-guide-done-btn"
+                    type="button"
+                    class="px-6 py-2.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs font-extrabold uppercase tracking-wider cursor-pointer"
+                >
+                    យល់ព្រម / បិទ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== SLIDE-OVER SHOPPING CART DRAWER ==================== -->
+    <div id="cart-drawer-backdrop" class="fixed inset-0 z-[120] hidden bg-black/55 backdrop-blur-xs">
+        <aside
+            id="cart-drawer-panel"
+            class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col justify-between transform transition-transform duration-300 translate-x-full"
+        >
+            <!-- Cart Header -->
+            <div class="px-5 py-4 border-b border-gray-200 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-bag-shopping text-brandPink text-lg"></i>
+                    <h3 class="text-base font-black text-gray-900">
+                        កន្ត្រកទំនិញ (<span id="drawer-cart-count">0</span>)
+                    </h3>
+                </div>
+                <button
+                    id="close-cart-btn"
+                    type="button"
+                    aria-label="បិទកន្ត្រកទំនិញ"
+                    class="w-9 h-9 rounded-full bg-gray-100 hover:bg-brandPink text-gray-700 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Cart Items List -->
+            <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
+
+            <!-- Cart Footer & Pay Online Button -->
+            <div class="p-5 bg-gray-50 border-t border-gray-200 space-y-3">
+                <div class="flex items-center justify-between text-sm">
+                    <span class="font-bold text-gray-600">សរុបបណ្ដោះអាសន្ន (Subtotal):</span>
+                    <div class="text-right">
+                        <div id="cart-subtotal-usd" class="text-lg font-black text-brandPink">$0.00</div>
+                        <div id="cart-subtotal-khr" class="text-xs font-bold text-gray-500">0 ៛</div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-gray-500">អត្រាប្ដូរប្រាក់គំរូ៖ $1 = 4,100 ៛ • ដឹកជញ្ជូនទូទាំងប្រទេស</p>
+                <button
+                    id="open-checkout-btn"
+                    type="button"
+                    disabled
+                    class="w-full py-3.5 rounded-full bg-brandPink hover:bg-brandPinkHover disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md transition-all cursor-pointer"
+                >
+                    បង់លុយតាម Online (Pay Online)
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- ==================== MODAL 5: ONLINE CHECKOUT & RECEIPT ==================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-[130] hidden items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs overflow-y-auto">
+        <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl relative my-auto border border-gray-100">
+            <div class="px-6 py-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
+                <div>
+                    <h3 class="text-base sm:text-lg font-black text-gray-900">ទូទាត់ប្រាក់តាម Online (Online Checkout)</h3>
+                    <p class="text-[11px] text-gray-500">ជ្រើសរើសវិធីបង់ប្រាក់ KHQR / Bakong, ABA / Wing / ACLEDA ឬ Card</p>
+                </div>
+                <button
+                    id="checkout-close-btn"
+                    type="button"
+                    aria-label="បិទផ្ទាំងទូទាត់ប្រាក់"
+                    class="w-9 h-9 rounded-full bg-white text-gray-500 hover:text-brandPink flex items-center justify-center border border-gray-200 cursor-pointer"
+                >
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Checkout Form Step -->
+            <form id="checkout-form" class="p-6 max-h-[82vh] overflow-y-auto space-y-5">
+                <!-- Customer Details -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="cust-name" class="block text-xs font-extrabold text-gray-700 mb-1">ឈ្មោះអតិថិជន (Full Name) *</label>
+                        <input id="cust-name" type="text" required placeholder="ឧទាហរណ៍៖ សុខ ចាន់ណា" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none" />
+                    </div>
+                    <div>
+                        <label for="cust-phone" class="block text-xs font-extrabold text-gray-700 mb-1">លេខទូរស័ព្ទ (Phone Number) *</label>
+                        <input id="cust-phone" type="tel" required placeholder="012 345 678" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none" />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="cust-address" class="block text-xs font-extrabold text-gray-700 mb-1">អាសយដ្ឋានដឹកជញ្ជូន (Delivery Address) *</label>
+                    <input id="cust-address" type="text" required placeholder="ផ្ទះលេខ... ផ្លូវ... ខណ្ឌ/ក្រុង... រាជធានី/ខេត្ត..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:border-brandPink text-xs sm:text-sm outline-none" />
+                </div>
+
+                <!-- Payment Method Selector -->
+                <div>
+                    <label class="block text-xs font-extrabold text-gray-700 mb-2">ជ្រើសរើសវិធីបង់ប្រាក់ (Payment Method):</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <button type="button" data-pay-method="khqr" class="pay-method-btn p-3 rounded-2xl border-2 border-brandPink bg-pink-50/70 text-left cursor-pointer">
+                            <div class="text-xs font-black text-gray-900"><i class="fa-solid fa-qrcode text-brandPink mr-1"></i>KHQR / Bakong</div>
+                            <div class="text-[11px] text-gray-500 mt-0.5">ស្កេនគ្រប់ធនាគារ (USD &amp; ៛)</div>
+                        </button>
+                        <button type="button" data-pay-method="wallet" class="pay-method-btn p-3 rounded-2xl border border-gray-200 bg-white text-left cursor-pointer">
+                            <div class="text-xs font-black text-gray-900"><i class="fa-solid fa-mobile-screen-button text-brandPink mr-1"></i>ABA / Wing / ACLEDA</div>
+                            <div class="text-[11px] text-gray-500 mt-0.5">Mobile App Transfer</div>
+                        </button>
+                        <button type="button" data-pay-method="card" class="pay-method-btn p-3 rounded-2xl border border-gray-200 bg-white text-left cursor-pointer">
+                            <div class="text-xs font-black text-gray-900"><i class="fa-regular fa-credit-card text-brandPink mr-1"></i>Credit / Debit Card</div>
+                            <div class="text-[11px] text-gray-500 mt-0.5">Visa / Mastercard</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dynamic Payment Details Box -->
+                <div id="pay-panel-khqr" class="pay-panel bg-gray-50 border border-gray-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+                    <!-- Clean SVG QR Code Graphic -->
+                    <div class="bg-white p-2.5 rounded-2xl border border-gray-200 shrink-0">
+                        <svg width="96" height="96" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" aria-label="KHQR sample code">
+                            <rect width="96" height="96" fill="#FFFFFF" />
+                            <rect x="6" y="6" width="24" height="24" rx="4" fill="none" stroke="#E91E63" stroke-width="4" />
+                            <rect x="13" y="13" width="10" height="10" fill="#1F2937" />
+                            <rect x="66" y="6" width="24" height="24" rx="4" fill="none" stroke="#E91E63" stroke-width="4" />
+                            <rect x="73" y="13" width="10" height="10" fill="#1F2937" />
+                            <rect x="6" y="66" width="24" height="24" rx="4" fill="none" stroke="#E91E63" stroke-width="4" />
+                            <rect x="13" y="73" width="10" height="10" fill="#1F2937" />
+                            <rect x="38" y="10" width="6" height="6" fill="#1F2937" />
+                            <rect x="48" y="18" width="8" height="6" fill="#E91E63" />
+                            <rect x="38" y="26" width="12" height="6" fill="#1F2937" />
+                            <rect x="12" y="38" width="10" height="6" fill="#1F2937" />
+                            <rect x="28" y="42" width="14" height="8" fill="#E91E63" />
+                            <rect x="48" y="38" width="8" height="12" fill="#1F2937" />
+                            <rect x="64" y="40" width="18" height="6" fill="#1F2937" />
+                            <rect x="72" y="52" width="12" height="8" fill="#E91E63" />
+                            <rect x="38" y="56" width="10" height="10" fill="#1F2937" />
+                            <rect x="52" y="68" width="14" height="6" fill="#1F2937" />
+                            <rect x="40" y="76" width="18" height="8" fill="#E91E63" />
+                            <rect x="68" y="72" width="18" height="16" rx="2" fill="#1F2937" />
+                        </svg>
+                    </div>
+                    <div class="text-xs space-y-1 text-center sm:text-left">
+                        <div class="font-black text-brandPink uppercase">Bakong / KHQR Instant Pay</div>
+                        <div class="font-bold text-gray-800">BESTSHOP CAMBODIA • ID: @bestshop.kh</div>
+                        <div id="checkout-khqr-amounts" class="text-sm font-black text-gray-900 pt-0.5">$0.00 / 0 ៛</div>
+                        <p class="text-[11px] text-gray-500">ស្កេន QR ឬចុចប៊ូតុងខាងក្រោមដើម្បីបញ្ជាក់ការបង់ប្រាក់ និងចេញវិក្កយបត្រ។</p>
+                    </div>
+                </div>
+
+                <div id="pay-panel-wallet" class="pay-panel hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-2 text-xs">
+                    <div class="font-black text-gray-900">ជ្រើសរើសកម្មវិធីធនាគារ / កាបូបអេឡិចត្រូនិក៖</div>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-gray-300 cursor-pointer font-bold">
+                            <input type="radio" name="wallet-app" value="ABA Pay" checked class="accent-brandPink" /> ABA Pay
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-gray-300 cursor-pointer font-bold">
+                            <input type="radio" name="wallet-app" value="Wing Bank" class="accent-brandPink" /> Wing Bank
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-gray-300 cursor-pointer font-bold">
+                            <input type="radio" name="wallet-app" value="ACLEDA Mobile" class="accent-brandPink" /> ACLEDA Mobile
+                        </label>
+                    </div>
+                    <p class="text-gray-500">គណនីទទួលប្រាក់៖ <strong>BESTSHOP (012 345 678)</strong></p>
+                </div>
+
+                <div id="pay-panel-card" class="pay-panel hidden bg-gray-50 border border-gray-200 rounded-2xl p-4 space-y-3 text-xs">
+                    <div>
+                        <label class="block font-bold text-gray-700 mb-1">លេខកាត (Card Number)</label>
+                        <input type="text" placeholder="4242 •••• •••• 4242" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-300 outline-none" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">ថ្ងៃផុតកំណត់ (MM/YY)</label>
+                            <input type="text" placeholder="12/28" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-300 outline-none" />
+                        </div>
+                        <div>
+                            <label class="block font-bold text-gray-700 mb-1">លេខកូដ CVC</label>
+                            <input type="text" placeholder="123" class="w-full px-3 py-2 rounded-xl bg-white border border-gray-300 outline-none" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary & Submit -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-gray-100">
+                    <div>
+                        <div class="text-xs text-gray-500">ទឹកប្រាក់សរុបត្រូវបង់ (Total):</div>
+                        <div id="checkout-total-display" class="text-lg font-black text-brandPink">$0.00 (0 ៛)</div>
+                    </div>
+                    <button
+                        type="submit"
+                        class="px-7 py-3.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs sm:text-sm font-extrabold uppercase tracking-wider shadow-md cursor-pointer"
+                    >
+                        បញ្ជាក់ការបង់ប្រាក់
+                    </button>
+                </div>
+            </form>
+
+            <!-- Order Receipt View (Hidden until paid) -->
+            <div id="checkout-receipt-view" class="hidden p-6 max-h-[82vh] overflow-y-auto space-y-4">
+                <div id="receipt-content" class="bg-gray-50 border border-gray-200 rounded-2xl p-5 space-y-3 text-xs sm:text-sm"></div>
+                <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+                    <button
+                        id="copy-receipt-btn"
+                        type="button"
+                        class="px-4 py-2.5 rounded-full bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 text-xs font-bold cursor-pointer"
+                    >
+                        <i class="fa-regular fa-copy mr-1"></i>ចម្លងវិក្កយបត្រ
+                    </button>
+                    <button
+                        id="print-receipt-btn"
+                        type="button"
+                        class="px-4 py-2.5 rounded-full bg-white hover:bg-gray-100 text-gray-800 border border-gray-300 text-xs font-bold cursor-pointer"
+                    >
+                        <i class="fa-solid fa-print mr-1"></i>បោះពុម្ព (Print)
+                    </button>
+                    <button
+                        id="receipt-done-btn"
+                        type="button"
+                        class="px-6 py-2.5 rounded-full bg-brandPink hover:bg-brandPinkHover text-white text-xs font-extrabold uppercase cursor-pointer"
+                    >
+                        រួចរាល់ (Done)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Print Zone for Receipt -->
+    <div id="print-receipt-zone" class="hidden p-8 text-sm text-gray-900"></div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+    <script>
+        (function () {
+            'use strict';
+
+            const KHR_RATE = 4100;
+            const STORAGE_KEY_PRODUCTS = 'bestshop_products_v1';
+            const STORAGE_KEY_CART = 'bestshop_cart_v1';
+
+            // Safe storage wrapper so restricted iframes/sandboxed environments never throw
+            const safeStorage = {
+                get(key) {
+                    try {
+                        return window.localStorage.getItem(key);
+                    } catch (_err) {
+                        return null;
+                    }
+                },
+                set(key, value) {
+                    try {
+                        window.localStorage.setItem(key, value);
+                    } catch (_err) {
+                        // Fallback gracefully to in-memory state
+                    }
+                },
+            };
+
+            const PRESET_IMAGES = [
+                {
+                    label: 'Jacket',
+                    url: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=600&q=80',
+                },
+                {
+                    label: 'Sweater',
+                    url: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80',
+                },
+                {
+                    label: 'Dress',
+                    url: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=600&q=80',
+                },
+                {
+                    label: 'Sneakers',
+                    url: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+                },
+                {
+                    label: 'Watch',
+                    url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+                },
+                {
+                    label: 'Bag',
+                    url: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
+                },
+            ];
+
+            // 20 Diverse Products across Women's, Men's, Shoes, and Accessories
+            const DEFAULT_PRODUCTS = [
+                {
+                    id: 'p-1',
+                    name: 'Boxy Denim Jacket',
+                    category: "Women's",
+                    price: 35.0,
+                    oldPrice: 50.0,
+                    rating: 5,
+                    featured: true,
+                    sizes: ['S', 'M', 'L'],
+                    image: 'https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវធំក្រណាត់យីនរចនាបថទាន់សម័យ ងាយស្រួលផ្គូផ្គងជាមួយរ៉ូប ឬខោជើងវែង។',
+                },
+                {
+                    id: 'p-2',
+                    name: 'Cozy Knit Sweater',
+                    category: "Women's",
+                    price: 28.0,
+                    oldPrice: 40.0,
+                    rating: 4.5,
+                    featured: true,
+                    sizes: ['S', 'M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវរងាចាក់ក្រណាត់ទន់រលោង ផ្ដល់ភាពកក់ក្តៅ និងមើលទៅថ្លៃថ្នូរ។',
+                },
+                {
+                    id: 'p-3',
+                    name: 'Floral Midi Dress',
+                    category: "Women's",
+                    price: 32.0,
+                    oldPrice: 45.0,
+                    rating: 5,
+                    featured: true,
+                    sizes: ['S', 'M', 'L'],
+                    image: 'https://images.unsplash.com/photo-1572804013309-59a88b7e92f1?auto=format&fit=crop&w=600&q=80',
+                    description: 'រ៉ូបវែងត្រឹមកជើងពណ៌ស្រស់ស្អាត ក្រណាត់ស្រាលត្រជាក់ ស័ក្តិសមសម្រាប់ដើរលេង។',
+                },
+                {
+                    id: 'p-4',
+                    name: 'High Waist Relaxed Jeans',
+                    category: "Women's",
+                    price: 34.0,
+                    oldPrice: 48.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['S', 'M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80',
+                    description: 'ខោជើងធំចង្កេះខ្ពស់ រចនាម៉ូដបែប Streetwear ស្លៀកស្រួលមិនតឹងពេក។',
+                },
+                {
+                    id: 'p-5',
+                    name: 'Ribbed Cropped Tee',
+                    category: "Women's",
+                    price: 18.0,
+                    oldPrice: 26.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['S', 'M', 'L'],
+                    image: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវយឺតកប្បាសយឺតគុណភាពល្អ ស័ក្តិសមសម្រាប់ពាក់ប្រចាំថ្ងៃ។',
+                },
+                {
+                    id: 'p-6',
+                    name: 'Aware Organic Hoodie',
+                    category: "Men's",
+                    price: 36.0,
+                    oldPrice: 52.0,
+                    rating: 5,
+                    featured: true,
+                    sizes: ['M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវក្រណាត់ក្រាស់មានមួកសម្រាប់បុរស ម៉ូដទាន់សម័យ ទន់ស្រួលពាក់។',
+                },
+                {
+                    id: 'p-7',
+                    name: 'Classic Polo Shirt',
+                    category: "Men's",
+                    price: 24.0,
+                    oldPrice: 34.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['S', 'M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវប៉ូឡូកប្បាសសម្រាប់បុរស ស័ក្តិសមទាំងធ្វើការ និងដើរលេង។',
+                },
+                {
+                    id: 'p-8',
+                    name: 'Light Utility Vest Jacket',
+                    category: "Men's",
+                    price: 39.0,
+                    oldPrice: 55.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវក្រៅបែប Utility មានហោប៉ៅច្រើន ទម្ងន់ស្រាល និងស្វាហាប់។',
+                },
+                {
+                    id: 'p-9',
+                    name: 'Slim Chino Trousers',
+                    category: "Men's",
+                    price: 31.0,
+                    oldPrice: 44.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=600&q=80',
+                    description: 'ខោជើងវែងក្រណាត់ Chinos ទន់រលោង ងាយស្រួលពាក់ជាមួយអាវយឺត ឬអាវសាច់។',
+                },
+                {
+                    id: 'p-10',
+                    name: 'Everyday Crewneck Tee',
+                    category: "Men's",
+                    price: 16.5,
+                    oldPrice: 24.0,
+                    rating: 5,
+                    featured: false,
+                    sizes: ['S', 'M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80',
+                    description: 'អាវយឺតកមូលសាច់ក្រណាត់កប្បាស ១០០% មិនងាយយ้วย និងត្រជាក់ស្រួល។',
+                },
+                {
+                    id: 'p-11',
+                    name: 'Street Runner Sneakers',
+                    category: 'Shoes',
+                    price: 46.0,
+                    oldPrice: 65.0,
+                    rating: 5,
+                    featured: true,
+                    sizes: ['38', '39', '40', '41', '42'],
+                    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+                    description: 'ស្បែកជើងប៉ាតាកីឡា បាតទន់ល្អ ដើរយូរមិនឈឺជើង ស័ក្តិសមគ្រប់កាលៈទេសៈ។',
+                },
+                {
+                    id: 'p-12',
+                    name: 'Minimalist White Trainers',
+                    category: 'Shoes',
+                    price: 42.0,
+                    oldPrice: 58.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['37', '38', '39', '40', '41'],
+                    image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80',
+                    description: 'ស្បែកជើងប៉ាតាពណ៌សរចនាបថសាមញ្ញ ទាន់សម័យ ងាយស្រួលផ្គូផ្គងសម្លៀកបំពាក់។',
+                },
+                {
+                    id: 'p-13',
+                    name: 'Chunky Retro Sneakers',
+                    category: 'Shoes',
+                    price: 49.0,
+                    oldPrice: 68.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['38', '39', '40', '41', '42'],
+                    image: 'https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&fit=crop&w=600&q=80',
+                    description: 'ស្បែកជើងម៉ូដ Retro ទម្រង់រឹងមាំ ទាន់សម័យសម្រាប់យុវវ័យ។',
+                },
+                {
+                    id: 'p-14',
+                    name: 'Suede Chelsea Boots',
+                    category: 'Shoes',
+                    price: 54.0,
+                    oldPrice: 75.0,
+                    rating: 5,
+                    featured: false,
+                    sizes: ['39', '40', '41', '42'],
+                    image: 'https://images.unsplash.com/photo-1638247025967-b4e38f787b76?auto=format&fit=crop&w=600&q=80',
+                    description: 'ស្បែកជើងកវែងស្បែកទន់ម៉ូដ Classic ស័ក្តិសមសម្រាប់កម្មវិធី និងដើរលេង។',
+                },
+                {
+                    id: 'p-15',
+                    name: 'Canvas Slip-On Shoes',
+                    category: 'Shoes',
+                    price: 27.0,
+                    oldPrice: 36.0,
+                    rating: 4,
+                    featured: false,
+                    sizes: ['37', '38', '39', '40', '41'],
+                    image: 'https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?auto=format&fit=crop&w=600&q=80',
+                    description: 'ស្បែកជើងក្រណាត់ស៊កជើងងាយស្រួល រហ័ស និងស្រាលស្រួលពាក់។',
+                },
+                {
+                    id: 'p-16',
+                    name: 'Classic Leather Watch',
+                    category: 'Accessories',
+                    price: 44.0,
+                    oldPrice: 60.0,
+                    rating: 5,
+                    featured: true,
+                    sizes: ['Free Size'],
+                    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+                    description: 'នាឡិកាដៃម៉ូដបុរាណទាន់សម័យ ខ្សែស្បែកទន់ ប្រើប្រាស់បានយូរ។',
+                },
+                {
+                    id: 'p-17',
+                    name: 'Polarized Retro Sunglasses',
+                    category: 'Accessories',
+                    price: 19.0,
+                    oldPrice: 28.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['Free Size'],
+                    image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=600&q=80',
+                    description: 'វ៉ែនតាការពារពន្លឺព្រះអាទិត្យ ជួយការពារភ្នែក និងបន្ថែមភាពទាក់ទាញ។',
+                },
+                {
+                    id: 'p-18',
+                    name: 'Quilted Shoulder Bag',
+                    category: 'Accessories',
+                    price: 29.0,
+                    oldPrice: 42.0,
+                    rating: 5,
+                    featured: true,
+                    sizes: ['Free Size'],
+                    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
+                    description: 'កាបូបស្ពាយចំហៀងរចនាក្រឡា Quilted ស្រាល មានកន្លែងដាក់របស់របរបានច្រើន។',
+                },
+                {
+                    id: 'p-19',
+                    name: 'Minimalist Baseball Cap',
+                    category: 'Accessories',
+                    price: 14.0,
+                    oldPrice: 20.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['Free Size'],
+                    image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&w=600&q=80',
+                    description: 'មួកកាតឹបម៉ូដសាមញ្ញ ងាយស្រួលសារ៉េទំហំ ការពារកម្តៅថ្ងៃបានល្អ។',
+                },
+                {
+                    id: 'p-20',
+                    name: 'Woven Canvas Tote Bag',
+                    category: 'Accessories',
+                    price: 22.0,
+                    oldPrice: 30.0,
+                    rating: 4.5,
+                    featured: false,
+                    sizes: ['Free Size'],
+                    image: 'https://images.unsplash.com/photo-1544816155-12df9643f363?auto=format&fit=crop&w=600&q=80',
+                    description: 'កាបូបយួរក្រណាត់ធន់ល្អ ស័ក្តិសមសម្រាប់ដាក់សៀវភៅ ឬរបស់របរទៅផ្សារ និងសាលា។',
+                },
+            ];
+
+            const BLOG_POSTS = [
+                {
+                    id: 'b-1',
+                    date: 'December 03, 2026',
+                    title: 'របៀបផ្គូផ្គងអាវយឺត និងខោជើងធំឱ្យមើលទៅទាន់សម័យ',
+                    excerpt: 'ស្វែងយល់ពីសមាមាត្រពណ៌ និងទំហំសម្លៀកបំពាក់ដើម្បីបង្កើតរូបរាង Streetwear ស្អាតទាក់ទាញ។',
+                    image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=600&q=80',
+                    content: [
+                        'ការជ្រើសរើសសម្លៀកបំពាក់ដែលមានសមាមាត្រល្អ រវាងផ្នែកខាងលើ និងផ្នែកខាងក្រោម គឺជាគន្លឹះសំខាន់បំផុតក្នុងការតែងខ្លួនឱ្យមើលទៅសមរម្យ។',
+                        'ប្រសិនបើអ្នកពាក់ខោជើងធំ (Relaxed Fit) សូមសាកល្បងស៊កអាវចូលក្នុងខោ (Tuck-in) ឬជ្រើសរើសអាវប្រវែងល្មម ដើម្បីឱ្យឃើញចង្កេះច្បាស់ និងជើងមើលទៅវែងស្អាត។',
+                        'បន្ថែមស្បែកជើងប៉ាតាពណ៌ស ឬនាឡិកាដៃស្បែក ដើម្បីបង្កើតភាពលេចធ្លោដោយមិនបាច់ប្រើពណ៌ច្រើនពេក។',
+                    ],
+                },
+                {
+                    id: 'b-2',
+                    date: 'November 28, 2026',
+                    title: 'ម៉ូដសម្លៀកបំពាក់នារីសម្រាប់អាកាសធាតុត្រជាក់ និងដើរលេង',
+                    excerpt: 'គំនិតផ្សំអាវរងា អាវធំយីន និងកាបូបស្ពាយចំហៀងដែលកំពុងពេញនិយមខ្លាំង។',
+                    image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80',
+                    content: [
+                        'អាវធំក្រណាត់យីន និងអាវរងាចាក់ក្រណាត់ទន់ នៅតែជាជម្រើសដ៏ល្អសម្រាប់ថ្ងៃដែលមានខ្យល់ត្រជាក់ ឬពេលធ្វើដំណើរកម្សាន្ត។',
+                        'ជ្រើសរើសពណ៌អព្យាក្រឹតដូចជា ប្រផេះ ត្នោត ស ឬខ្មៅ ហើយបន្ថែមពណ៌ផ្កាឈូក ឬគ្រឿងលម្អតូចៗដើម្បីបង្កើនភាពរស់រវើក។',
+                    ],
+                },
+                {
+                    id: 'b-3',
+                    date: 'November 20, 2026',
+                    title: 'គន្លឹះថែរក្សាស្បែកជើងប៉ាតាឱ្យស្អាតដូចថ្មីជានិច្ច',
+                    excerpt: 'វិធីសម្អាតស្បែកជើងប៉ាតាត្រឹមត្រូវដោយមិនធ្វើឱ្យខូចក្រណាត់ ឬកាវស្បែកជើង។',
+                    image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=80',
+                    content: [
+                        'ជៀសវាងការយកស្បែកជើងប៉ាតាទៅដាក់ហាលថ្ងៃក្តៅខ្លាំងពេក ព្រោះអាចធ្វើឱ្យស្បែកជើងរួញ ឬប្រែពណ៌។',
+                        'ប្រើច្រាសទន់ និងទឹកសាប៊ូស្រាលៗជូតថ្នមៗ រួចសម្ងួតនៅកន្លែងមានខ្យល់ចេញចូលល្អ។',
+                    ],
+                },
+                {
+                    id: 'b-4',
+                    date: 'November 12, 2026',
+                    title: 'គ្រឿងលម្អតូចៗដែលជួយលើកសម្រស់ការតែងខ្លួន',
+                    excerpt: 'នាឡិកាដៃ វ៉ែនតា និងកាបូបស្ពាយ ជួយបំពេញភាពល្អឥតខ្ចោះឱ្យម៉ូដសាមញ្ញៗ។',
+                    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80',
+                    content: [
+                        'ពេលខ្លះសម្លៀកបំពាក់សាមញ្ញៗអាចក្លាយជាម៉ូដលេចធ្លោភ្លាម គ្រាន់តែបន្ថែមនាឡិកាដៃស្អាតមួយគ្រឿង ឬវ៉ែនតាការពារពន្លឺព្រះអាទិត្យ។',
+                        'កុំភ្លេចជ្រើសរើសកាបូបដែលមានទំហំសមស្របនឹងតម្រូវការប្រចាំថ្ងៃរបស់អ្នក។',
+                    ],
+                },
+            ];
+
+            // Load initial products safely
+            function loadInitialProducts() {
+                const raw = safeStorage.get(STORAGE_KEY_PRODUCTS);
+                if (!raw) return DEFAULT_PRODUCTS.slice();
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                } catch (_err) {
+                    // Fallback to defaults
+                }
+                return DEFAULT_PRODUCTS.slice();
+            }
+
+            // Load initial cart safely
+            function loadInitialCart() {
+                const raw = safeStorage.get(STORAGE_KEY_CART);
+                if (!raw) return [];
+                try {
+                    const parsed = JSON.parse(raw);
+                    return Array.isArray(parsed) ? parsed : [];
+                } catch (_err) {
+                    return [];
+                }
+            }
+
+            // Application State
+            const state = {
+                products: loadInitialProducts(),
+                cart: loadInitialCart(),
+                category: 'All',
+                sort: 'default',
+                search: '',
+                quickViewProduct: null,
+                quickViewSize: 'M',
+                quickViewQty: 1,
+                newProdImage: PRESET_IMAGES[0].url,
+                newProdSizes: new Set(['S', 'M', 'L']),
+                payMethod: 'khqr',
+            };
+
+            function saveProducts() {
+                safeStorage.set(STORAGE_KEY_PRODUCTS, JSON.stringify(state.products));
+            }
+
+            function saveCart() {
+                safeStorage.set(STORAGE_KEY_CART, JSON.stringify(state.cart));
+            }
+
+            function formatUsd(amount) {
+                return `$${Number(amount || 0).toFixed(2)}`;
+            }
+
+            function formatKhr(usdAmount) {
+                const khr = Math.round(Number(usdAmount || 0) * KHR_RATE);
+                return `${khr.toLocaleString('en-US')} ៛`;
+            }
+
+            function renderStars(rating) {
+                const full = Math.floor(rating);
+                const half = rating % 1 >= 0.5 ? 1 : 0;
+                const empty = Math.max(0, 5 - full - half);
+                let html = '';
+                for (let i = 0; i < full; i++) html += '<i class="fa-solid fa-star"></i>';
+                if (half) html += '<i class="fa-solid fa-star-half-stroke"></i>';
+                for (let i = 0; i < empty; i++) html += '<i class="fa-regular fa-star text-gray-300"></i>';
+                return html;
+            }
+
+            function showToast(message) {
+                const container = document.getElementById('toast-container');
+                if (!container) return;
+                const toast = document.createElement('div');
+                toast.className =
+                    'bg-gray-900 text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-2xl shadow-lg border border-gray-800 flex items-center gap-2.5 pointer-events-auto transition-all';
+                toast.innerHTML = `<i class="fa-solid fa-circle-check text-brandPink shrink-0"></i><span>${message}</span>`;
+                container.appendChild(toast);
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(8px)';
+                    setTimeout(() => toast.remove(), 250);
+                }, 2600);
+            }
+
+            // ==================== RENDER PRODUCTS ====================
+            function getFilteredSortedProducts() {
+                const query = state.search.trim().toLowerCase();
+                const list = state.products.filter((item) => {
+                    const matchCat = state.category === 'All' || item.category === state.category;
+                    const matchSearch =
+                        !query ||
+                        item.name.toLowerCase().includes(query) ||
+                        item.category.toLowerCase().includes(query) ||
+                        (item.description || '').toLowerCase().includes(query);
+                    return matchCat && matchSearch;
+                });
+
+                if (state.sort === 'price-asc') {
+                    list.sort((a, b) => a.price - b.price);
+                } else if (state.sort === 'price-desc') {
+                    list.sort((a, b) => b.price - a.price);
+                }
+                return list;
+            }
+
+            function createProductCardHtml(product) {
+                const safeImg = product.image || PRESET_IMAGES[0].url;
+                const oldPriceHtml =
+                    product.oldPrice && Number(product.oldPrice) > Number(product.price)
+                        ? `<span class="text-xs text-gray-400 line-through">${formatUsd(product.oldPrice)}</span>`
+                        : '';
+
+                return `
+                    <article class="group bg-white rounded-2xl border border-gray-200/90 hover:border-brandPink/50 shadow-xs hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">
+                        <div>
+                            <div class="relative bg-gray-100 h-60 overflow-hidden">
+                                <img
+                                    src="${safeImg}"
+                                    alt="${product.name}"
+                                    onerror="this.onerror=null;this.src='https://placehold.co/500x600/F3F4F6/1F2937?text=BESTSHOP';"
+                                    class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                                />
+                                <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/95 text-gray-800 text-[11px] font-bold shadow-2xs">
+                                    ${product.category}
+                                </span>
+                                <button
+                                    type="button"
+                                    data-qv-id="${product.id}"
+                                    aria-label="មើលព័ត៌មានលម្អិត ${product.name}"
+                                    class="qv-trigger absolute top-3 right-3 w-9 h-9 rounded-full bg-white/95 hover:bg-brandPink text-gray-700 hover:text-white flex items-center justify-center shadow-xs transition-colors cursor-pointer"
+                                    title="មើលលម្អិត (Quick View)"
+                                >
+                                    <i class="fa-regular fa-eye text-xs"></i>
+                                </button>
+                            </div>
+
+                            <div class="p-4 space-y-1.5">
+                                <div class="flex items-center justify-between text-amber-400 text-xs">
+                                    <div>${renderStars(product.rating || 4.5)}</div>
+                                    <span class="text-[11px] font-semibold text-gray-400">${(product.sizes || ['M']).slice(0, 3).join(', ')}</span>
+                                </div>
+                                <h3 class="text-sm font-extrabold text-gray-900 line-clamp-1">${product.name}</h3>
+                                <p class="text-xs text-gray-500 line-clamp-1">${product.description || ''}</p>
+                            </div>
+                        </div>
+
+                        <div class="px-4 pb-4 pt-2 border-t border-gray-100 flex items-center justify-between gap-2">
+                            <div class="flex items-baseline gap-1.5">
+                                <span class="text-base font-black text-brandPink">${formatUsd(product.price)}</span>
+                                ${oldPriceHtml}
+                            </div>
+                            <button
+                                type="button"
+                                data-add-id="${product.id}"
+                                class="quick-add-btn inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-gray-900 hover:bg-brandPink text-white text-xs font-bold transition-colors cursor-pointer shrink-0"
+                            >
+                                <i class="fa-solid fa-cart-plus text-[11px]"></i>
+                                <span>Add</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }
+
+            function renderNewArrivals() {
+                const grid = document.getElementById('new-arrivals-grid');
+                const emptyState = document.getElementById('empty-products-state');
+                const summary = document.getElementById('products-summary-text');
+                if (!grid || !emptyState) return;
+
+                const filtered = getFilteredSortedProducts();
+                if (summary) {
+                    const catLabel = state.category === 'All' ? 'គ្រប់ប្រភេទ' : state.category;
+                    const searchLabel = state.search.trim() ? ` • ស្វែងរក "${state.search.trim()}"` : '';
+                    summary.textContent = `បង្ហាញ ${filtered.length} មុខ (ប្រភេទ៖ ${catLabel}${searchLabel})`;
+                }
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '';
+                    emptyState.classList.remove('hidden');
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                grid.innerHTML = filtered.map(createProductCardHtml).join('');
+            }
+
+            function renderFeaturedProducts() {
+                const grid = document.getElementById('featured-products-grid');
+                if (!grid) return;
+                const featured = state.products.filter((p) => p.featured).slice(0, 4);
+                const list = featured.length >= 4 ? featured : state.products.slice(0, 4);
+                grid.innerHTML = list.map(createProductCardHtml).join('');
+            }
+
+            function renderBlogSection() {
+                const grid = document.getElementById('blog-cards-grid');
+                if (!grid) return;
+                grid.innerHTML = BLOG_POSTS.map(
+                    (post) => `
+                        <article class="bg-white rounded-2xl border border-gray-200/80 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+                            <div>
+                                <div class="h-44 overflow-hidden bg-gray-100">
+                                    <img
+                                        src="${post.image}"
+                                        alt="${post.title}"
+                                        onerror="this.onerror=null;this.src='https://placehold.co/600x400/F3F4F6/1F2937?text=BESTSHOP+Blog';"
+                                        class="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                                    />
+                                </div>
+                                <div class="p-4 space-y-2">
+                                    <div class="text-[11px] font-bold text-brandPink">${post.date}</div>
+                                    <h3 class="text-sm font-extrabold text-gray-900 line-clamp-2">${post.title}</h3>
+                                    <p class="text-xs text-gray-500 line-clamp-2 leading-relaxed">${post.excerpt}</p>
+                                </div>
+                            </div>
+                            <div class="px-4 pb-4">
+                                <button
+                                    type="button"
+                                    data-blog-id="${post.id}"
+                                    class="read-blog-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-pink-50 hover:bg-brandPink text-brandPink hover:text-white text-xs font-extrabold transition-colors cursor-pointer"
+                                >
+                                    <span>អានបន្ថែម</span>
+                                    <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                </button>
+                            </div>
+                        </article>
+                    `
+                ).join('');
+            }
+
+            // ==================== CART & DRAWER LOGIC ====================
+            function getCartSubtotal() {
+                return state.cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0);
+            }
+
+            function getCartTotalItems() {
+                return state.cart.reduce((sum, item) => sum + Number(item.qty), 0);
+            }
+
+            function addToCart(product, size, qty) {
+                const chosenSize = size || (product.sizes && product.sizes[0]) || 'M';
+                const addQty = Math.max(1, Number(qty) || 1);
+                const existing = state.cart.find((c) => c.id === product.id && c.size === chosenSize);
+
+                if (existing) {
+                    existing.qty += addQty;
+                } else {
+                    state.cart.push({
+                        id: product.id,
+                        name: product.name,
+                        price: Number(product.price),
+                        size: chosenSize,
+                        qty: addQty,
+                        image: product.image || PRESET_IMAGES[0].url,
+                    });
+                }
+
+                saveCart();
+                renderCart();
+                showToast(`បានបន្ថែម "${product.name}" (${chosenSize}) ចូលកន្ត្រក`);
+            }
+
+            function updateCartQty(index, delta) {
+                const item = state.cart[index];
+                if (!item) return;
+                item.qty += delta;
+                if (item.qty <= 0) {
+                    state.cart.splice(index, 1);
+                }
+                saveCart();
+                renderCart();
+            }
+
+            function removeCartItem(index) {
+                if (index < 0 || index >= state.cart.length) return;
+                state.cart.splice(index, 1);
+                saveCart();
+                renderCart();
+            }
+
+            function renderCart() {
+                const totalQty = getCartTotalItems();
+                const subtotal = getCartSubtotal();
+
+                const badge = document.getElementById('cart-count-badge');
+                const drawerCount = document.getElementById('drawer-cart-count');
+                const container = document.getElementById('cart-items-container');
+                const usdEl = document.getElementById('cart-subtotal-usd');
+                const khrEl = document.getElementById('cart-subtotal-khr');
+                const checkoutBtn = document.getElementById('open-checkout-btn');
+
+                if (badge) badge.textContent = String(totalQty);
+                if (drawerCount) drawerCount.textContent = String(totalQty);
+                if (usdEl) usdEl.textContent = formatUsd(subtotal);
+                if (khrEl) khrEl.textContent = formatKhr(subtotal);
+                if (checkoutBtn) checkoutBtn.disabled = state.cart.length === 0;
+
+                if (!container) return;
+
+                if (state.cart.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-16 px-4 text-gray-500">
+                            <div class="w-14 h-14 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-3 text-gray-400 text-xl">
+                                <i class="fa-solid fa-bag-shopping"></i>
+                            </div>
+                            <div class="text-sm font-extrabold text-gray-800">កន្ត្រកទំនិញរបស់អ្នកទំនេរ</div>
+                            <p class="text-xs mt-1">ចុចប៊ូតុង Add លើទំនិញណាមួយដើម្បីចាប់ផ្តើមទិញ។</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = state.cart
+                    .map(
+                        (item, idx) => `
+                        <div class="flex items-center gap-3 bg-white border border-gray-200 rounded-2xl p-3 shadow-2xs">
+                            <img
+                                src="${item.image}"
+                                alt="${item.name}"
+                                onerror="this.onerror=null;this.src='https://placehold.co/120x120/F3F4F6/1F2937?text=Item';"
+                                class="w-16 h-20 rounded-xl object-cover shrink-0 bg-gray-100"
+                            />
+                            <div class="flex-1 min-w-0">
+                                <h4 class="text-xs sm:text-sm font-extrabold text-gray-900 truncate">${item.name}</h4>
+                                <div class="text-[11px] font-bold text-gray-500 mt-0.5">ទំហំ: ${item.size} • ${formatUsd(item.price)}</div>
+                                <div class="flex items-center justify-between mt-2">
+                                    <div class="inline-flex items-center border border-gray-300 rounded-full overflow-hidden">
+                                        <button type="button" data-cart-idx="${idx}" data-delta="-1" class="cart-qty-btn w-7 h-7 flex items-center justify-center text-xs hover:bg-gray-100 cursor-pointer">
+                                            <i class="fa-solid fa-minus text-[10px]"></i>
+                                        </button>
+                                        <span class="px-2.5 text-xs font-extrabold">${item.qty}</span>
+                                        <button type="button" data-cart-idx="${idx}" data-delta="1" class="cart-qty-btn w-7 h-7 flex items-center justify-center text-xs hover:bg-gray-100 cursor-pointer">
+                                            <i class="fa-solid fa-plus text-[10px]"></i>
+                                        </button>
+                                    </div>
+                                    <span class="text-xs sm:text-sm font-black text-brandPink">${formatUsd(item.price * item.qty)}</span>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                data-remove-idx="${idx}"
+                                aria-label="លុបទំនិញ"
+                                class="cart-remove-btn w-8 h-8 rounded-full text-gray-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                            >
+                                <i class="fa-regular fa-trash-can text-xs"></i>
+                            </button>
+                        </div>
+                    `
+                    )
+                    .join('');
+            }
+
+            function openCartDrawer() {
+                const backdrop = document.getElementById('cart-drawer-backdrop');
+                const panel = document.getElementById('cart-drawer-panel');
+                if (!backdrop || !panel) return;
+                backdrop.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    panel.classList.remove('translate-x-full');
+                });
+            }
+
+            function closeCartDrawer() {
+                const backdrop = document.getElementById('cart-drawer-backdrop');
+                const panel = document.getElementById('cart-drawer-panel');
+                if (!backdrop || !panel) return;
+                panel.classList.add('translate-x-full');
+                setTimeout(() => {
+                    backdrop.classList.add('hidden');
+                }, 260);
+            }
+
+            // ==================== MODAL CONTROLS ====================
+            function showModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.remove('hidden');
+                el.classList.add('flex');
+            }
+
+            function hideModal(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.classList.add('hidden');
+                el.classList.remove('flex');
+            }
+
+            // Quick View Modal
+            function openQuickView(product) {
+                if (!product) return;
+                state.quickViewProduct = product;
+                const sizes = Array.isArray(product.sizes) && product.sizes.length > 0 ? product.sizes : ['S', 'M', 'L'];
+                state.quickViewSize = sizes[0];
+                state.quickViewQty = 1;
+
+                document.getElementById('qv-image').src = product.image || PRESET_IMAGES[0].url;
+                document.getElementById('qv-category').textContent = product.category;
+                document.getElementById('qv-rating').innerHTML = renderStars(product.rating || 4.5);
+                document.getElementById('qv-title').textContent = product.name;
+                document.getElementById('qv-description').textContent = product.description || '';
+                document.getElementById('qv-price').textContent = formatUsd(product.price);
+                const oldEl = document.getElementById('qv-old-price');
+                if (product.oldPrice && Number(product.oldPrice) > Number(product.price)) {
+                    oldEl.textContent = formatUsd(product.oldPrice);
+                    oldEl.classList.remove('hidden');
+                } else {
+                    oldEl.textContent = '';
+                    oldEl.classList.add('hidden');
+                }
+                document.getElementById('qv-qty-value').textContent = '1';
+
+                const sizesContainer = document.getElementById('qv-sizes-container');
+                sizesContainer.innerHTML = sizes
+                    .map(
+                        (sz, i) => `
+                        <button
+                            type="button"
+                            data-qv-size="${sz}"
+                            class="qv-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors ${
+                                i === 0
+                                    ? 'bg-brandPink text-white'
+                                    : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
+                            }"
+                        >
+                            ${sz}
+                        </button>
+                    `
+                    )
+                    .join('');
+
+                showModal('quick-view-modal');
+            }
+
+            // Add Product Modal Setup
+            function initAddProductModal() {
+                const presetRow = document.getElementById('preset-images-row');
+                const previewImg = document.getElementById('new-prod-preview');
+                const fileInput = document.getElementById('new-prod-file');
+
+                if (presetRow) {
+                    presetRow.innerHTML = PRESET_IMAGES.map(
+                        (p, idx) => `
+                            <button
+                                type="button"
+                                data-preset-url="${p.url}"
+                                class="preset-img-btn rounded-xl overflow-hidden border-2 ${
+                                    idx === 0 ? 'border-brandPink' : 'border-transparent hover:border-gray-300'
+                                } cursor-pointer bg-white aspect-square"
+                                title="${p.label}"
+                            >
+                                <img src="${p.url}" alt="${p.label}" class="w-full h-full object-cover" />
+                            </button>
+                        `
+                    ).join('');
+
+                    presetRow.addEventListener('click', (e) => {
+                        const btn = e.target.closest('.preset-img-btn');
+                        if (!btn) return;
+                        const url = btn.getAttribute('data-preset-url');
+                        if (!url) return;
+                        state.newProdImage = url;
+                        if (previewImg) previewImg.src = url;
+                        presetRow.querySelectorAll('.preset-img-btn').forEach((b) => {
+                            const active = b === btn;
+                            b.classList.toggle('border-brandPink', active);
+                            b.classList.toggle('border-transparent', !active);
+                        });
+                    });
+                }
+
+                if (fileInput) {
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                                state.newProdImage = reader.result;
+                                if (previewImg) previewImg.src = reader.result;
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                document.querySelectorAll('.new-size-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const sz = btn.getAttribute('data-size');
+                        if (!sz) return;
+                        if (state.newProdSizes.has(sz)) {
+                            if (state.newProdSizes.size > 1) {
+                                state.newProdSizes.delete(sz);
+                            }
+                        } else {
+                            state.newProdSizes.add(sz);
+                        }
+                        const active = state.newProdSizes.has(sz);
+                        btn.className = active
+                            ? 'new-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-brandPink bg-pink-50 text-brandPink cursor-pointer'
+                            : 'new-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold border border-gray-300 bg-white text-gray-600 cursor-pointer';
+                    });
+                });
+
+                const form = document.getElementById('add-product-form');
+                if (form) {
+                    form.addEventListener('submit', (e) => {
+                        e.preventDefault();
+                        const nameInput = document.getElementById('new-prod-name');
+                        const catSelect = document.getElementById('new-prod-category');
+                        const priceInput = document.getElementById('new-prod-price');
+                        const oldPriceInput = document.getElementById('new-prod-old-price');
+                        const descInput = document.getElementById('new-prod-desc');
+
+                        const name = (nameInput.value || '').trim();
+                        const price = parseFloat(priceInput.value);
+                        if (!name || Number.isNaN(price) || price <= 0) {
+                            showToast('សូមបញ្ចូលឈ្មោះ និងតម្លៃទំនិញឱ្យបានត្រឹមត្រូវ។');
+                            return;
+                        }
+
+                        const oldPriceVal = parseFloat(oldPriceInput.value);
+                        const newProduct = {
+                            id: `p-custom-${Date.now()}`,
+                            name,
+                            category: catSelect.value || "Women's",
+                            price,
+                            oldPrice: !Number.isNaN(oldPriceVal) && oldPriceVal > price ? oldPriceVal : null,
+                            rating: 5,
+                            featured: true,
+                            sizes: Array.from(state.newProdSizes),
+                            image: state.newProdImage || PRESET_IMAGES[0].url,
+                            description: (descInput.value || '').trim() || 'ទំនិញថ្មីបន្ថែមចូលក្នុងហាង BESTSHOP។',
+                        };
+
+                        state.products.unshift(newProduct);
+                        saveProducts();
+
+                        // Switch filter to All so the user sees their newly added item immediately
+                        state.category = 'All';
+                        updateCategoryPillsUI('All');
+                        renderNewArrivals();
+                        renderFeaturedProducts();
+
+                        form.reset();
+                        state.newProdImage = PRESET_IMAGES[0].url;
+                        if (previewImg) previewImg.src = state.newProdImage;
+                        hideModal('add-product-modal');
+                        showToast(`បានបន្ថែមទំនិញ "${newProduct.name}" រួចរាល់!`);
+                    });
+                }
+            }
+
+            // ==================== CHECKOUT & RECEIPT LOGIC ====================
+            function openCheckoutModal() {
+                if (state.cart.length === 0) return;
+                const subtotal = getCartSubtotal();
+                const khqrAmounts = document.getElementById('checkout-khqr-amounts');
+                const totalDisplay = document.getElementById('checkout-total-display');
+
+                if (khqrAmounts) khqrAmounts.textContent = `${formatUsd(subtotal)} / ${formatKhr(subtotal)}`;
+                if (totalDisplay) totalDisplay.textContent = `${formatUsd(subtotal)} (${formatKhr(subtotal)})`;
+
+                document.getElementById('checkout-form')?.classList.remove('hidden');
+                document.getElementById('checkout-receipt-view')?.classList.add('hidden');
+                showModal('checkout-modal');
+            }
+
+            function selectPaymentMethod(method) {
+                state.payMethod = method;
+                document.querySelectorAll('.pay-method-btn').forEach((btn) => {
+                    const active = btn.getAttribute('data-pay-method') === method;
+                    btn.className = active
+                        ? 'pay-method-btn p-3 rounded-2xl border-2 border-brandPink bg-pink-50/70 text-left cursor-pointer'
+                        : 'pay-method-btn p-3 rounded-2xl border border-gray-200 bg-white text-left cursor-pointer';
+                });
+                document.querySelectorAll('.pay-panel').forEach((panel) => {
+                    panel.classList.toggle('hidden', panel.id !== `pay-panel-${method}`);
+                });
+            }
+
+            function handleCheckoutSubmit(e) {
+                e.preventDefault();
+                const custName = (document.getElementById('cust-name')?.value || '').trim();
+                const custPhone = (document.getElementById('cust-phone')?.value || '').trim();
+                const custAddress = (document.getElementById('cust-address')?.value || '').trim();
+
+                if (!custName || !custPhone || !custAddress) {
+                    showToast('សូមបំពេញឈ្មោះ លេខទូរស័ព្ទ និងអាសយដ្ឋាន។');
+                    return;
+                }
+
+                const subtotal = getCartSubtotal();
+                const orderId = `BS-${Math.floor(100000 + Math.random() * 900000)}`;
+                const nowStr = new Date().toLocaleString('en-US');
+
+                let methodLabel = 'KHQR / Bakong';
+                if (state.payMethod === 'wallet') {
+                    const checkedWallet = document.querySelector('input[name="wallet-app"]:checked');
+                    methodLabel = checkedWallet ? checkedWallet.value : 'ABA Pay / Wing / ACLEDA';
+                } else if (state.payMethod === 'card') {
+                    methodLabel = 'Credit / Debit Card';
+                }
+
+                const itemsRows = state.cart
+                    .map(
+                        (item) =>
+                            `<div class="flex justify-between text-xs text-gray-700 py-1 border-b border-gray-200/70">
+                                <span>${item.name} (${item.size}) × ${item.qty}</span>
+                                <span class="font-bold">${formatUsd(item.price * item.qty)}</span>
+                            </div>`
+                    )
+                    .join('');
+
+                const receiptHtml = `
+                    <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+                        <div>
+                            <div class="text-xs font-extrabold uppercase text-brandPink">វិក្កយបត្របញ្ជាក់ការបង់ប្រាក់ (PAID)</div>
+                            <div class="text-base font-black text-gray-900">លេខវិក្កយបត្រ៖ ${orderId}</div>
+                        </div>
+                        <div class="text-right text-xs text-gray-500">${nowStr}</div>
+                    </div>
+                    <div class="text-xs space-y-1 text-gray-700">
+                        <div><strong>អតិថិជន៖</strong> ${custName} (${custPhone})</div>
+                        <div><strong>អាសយដ្ឋាន៖</strong> ${custAddress}</div>
+                        <div><strong>វិធីបង់ប្រាក់៖</strong> ${methodLabel}</div>
+                    </div>
+                    <div class="pt-1">${itemsRows}</div>
+                    <div class="flex items-center justify-between pt-2 text-sm font-black">
+                        <span>សរុបទឹកប្រាក់ (Total Paid):</span>
+                        <span class="text-brandPink">${formatUsd(subtotal)} (${formatKhr(subtotal)})</span>
+                    </div>
+                `;
+
+                const receiptBox = document.getElementById('receipt-content');
+                const printZone = document.getElementById('print-receipt-zone');
+                if (receiptBox) receiptBox.innerHTML = receiptHtml;
+                if (printZone) printZone.innerHTML = `<h2 class="text-xl font-bold mb-2">BESTSHOP RECEIPT</h2>${receiptHtml}`;
+
+                // Clear cart after successful checkout
+                state.cart = [];
+                saveCart();
+                renderCart();
+                closeCartDrawer();
+
+                document.getElementById('checkout-form')?.classList.add('hidden');
+                document.getElementById('checkout-receipt-view')?.classList.remove('hidden');
+                showToast(`បង់ប្រាក់ជោគជ័យ! វិក្កយបត្រ ${orderId}`);
+            }
+
+            // ==================== FILTER, SORT & SEARCH ====================
+            function updateCategoryPillsUI(activeCat) {
+                document.querySelectorAll('.cat-pill').forEach((btn) => {
+                    const isActive = btn.getAttribute('data-category') === activeCat;
+                    btn.className = isActive
+                        ? 'cat-pill px-4 py-2 rounded-full text-xs font-extrabold bg-brandPink text-white shadow-xs transition-all cursor-pointer'
+                        : 'cat-pill px-4 py-2 rounded-full text-xs font-bold bg-gray-100 hover:bg-gray-200 text-gray-700 transition-all cursor-pointer';
+                });
+            }
+
+            function syncSearchInputs(val) {
+                state.search = val;
+                const dInput = document.getElementById('live-search-input');
+                const mInput = document.getElementById('mobile-search-input');
+                const clearBtn = document.getElementById('clear-search-btn');
+                if (dInput && dInput.value !== val) dInput.value = val;
+                if (mInput && mInput.value !== val) mInput.value = val;
+                if (clearBtn) clearBtn.classList.toggle('hidden', val.trim().length === 0);
+                renderNewArrivals();
+            }
+
+            // ==================== COUNTDOWN TIMER ====================
+            function startCountdownTimer() {
+                const targetTime = Date.now() + (3 * 86400 + 14 * 3600 + 28 * 60 + 45) * 1000;
+                function tick() {
+                    const diff = Math.max(0, targetTime - Date.now());
+                    const days = Math.floor(diff / 86400000);
+                    const hours = Math.floor((diff % 86400000) / 3600000);
+                    const mins = Math.floor((diff % 3600000) / 60000);
+                    const secs = Math.floor((diff % 60000) / 1000);
+
+                    const dEl = document.getElementById('cd-days');
+                    const hEl = document.getElementById('cd-hours');
+                    const mEl = document.getElementById('cd-minutes');
+                    const sEl = document.getElementById('cd-seconds');
+
+                    if (dEl) dEl.textContent = String(days).padStart(2, '0');
+                    if (hEl) hEl.textContent = String(hours).padStart(2, '0');
+                    if (mEl) mEl.textContent = String(mins).padStart(2, '0');
+                    if (sEl) sEl.textContent = String(secs).padStart(2, '0');
+                }
+                tick();
+                setInterval(tick, 1000);
+            }
+
+            // ==================== PUBLISH GUIDE TABS & COPY ====================
+            function selectPublishTab(tabKey) {
+                document.querySelectorAll('.publish-tab-btn').forEach((btn) => {
+                    const active = btn.getAttribute('data-publish-tab') === tabKey;
+                    btn.className = active
+                        ? 'publish-tab-btn py-2.5 px-3 rounded-2xl border-2 border-brandPink bg-pink-50/70 text-xs font-extrabold text-gray-900 cursor-pointer'
+                        : 'publish-tab-btn py-2.5 px-3 rounded-2xl border border-gray-200 bg-white text-xs font-bold text-gray-700 cursor-pointer';
+                });
+                document.querySelectorAll('.publish-tab-panel').forEach((panel) => {
+                    panel.classList.toggle('hidden', panel.id !== `publish-panel-${tabKey}`);
+                });
+            }
+
+            function copyFullHtmlCode() {
+                const htmlText = `<!DOCTYPE html>\n${document.documentElement.outerHTML}`;
+                const temp = document.createElement('textarea');
+                temp.value = htmlText;
+                document.body.appendChild(temp);
+                temp.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('បានចម្លងកូដ index.html ទាំងមូលរួចរាល់!');
+                } catch (_err) {
+                    showToast('សូមចម្លងកូដដោយផ្ទាល់ពីកម្មវិធីកែសម្រួល។');
+                }
+                document.body.removeChild(temp);
+            }
+
+            // ==================== BIND ALL EVENTS ====================
+            function bindEvents() {
+                // Category Filter Pills
+                document.getElementById('category-filter-pills')?.addEventListener('click', (e) => {
+                    const pill = e.target.closest('.cat-pill');
+                    if (!pill) return;
+                    const cat = pill.getAttribute('data-category') || 'All';
+                    state.category = cat;
+                    updateCategoryPillsUI(cat);
+                    renderNewArrivals();
+                });
+
+                // Navbar & Promo category shortcuts
+                document.querySelectorAll('.nav-cat-link').forEach((link) => {
+                    link.addEventListener('click', () => {
+                        const cat = link.getAttribute('data-nav-category') || 'All';
+                        state.category = cat;
+                        updateCategoryPillsUI(cat);
+                        renderNewArrivals();
+                        document.getElementById('mobile-drawer')?.classList.add('hidden');
+                    });
+                });
+
+                document.querySelectorAll('.promo-filter-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const cat = btn.getAttribute('data-promo-filter') || 'All';
+                        state.category = cat;
+                        updateCategoryPillsUI(cat);
+                        renderNewArrivals();
+                        document.getElementById('new-arrivals')?.scrollIntoView({ behavior: 'smooth' });
+                    });
+                });
+
+                // Price Sort
+                document.getElementById('sort-price-select')?.addEventListener('change', (e) => {
+                    state.sort = e.target.value || 'default';
+                    renderNewArrivals();
+                });
+
+                // Search Inputs
+                document.getElementById('live-search-input')?.addEventListener('input', (e) => {
+                    syncSearchInputs(e.target.value);
+                });
+                document.getElementById('mobile-search-input')?.addEventListener('input', (e) => {
+                    syncSearchInputs(e.target.value);
+                });
+                document.getElementById('clear-search-btn')?.addEventListener('click', () => {
+                    syncSearchInputs('');
+                });
+                document.getElementById('reset-filters-btn')?.addEventListener('click', () => {
+                    state.category = 'All';
+                    state.sort = 'default';
+                    const sortEl = document.getElementById('sort-price-select');
+                    if (sortEl) sortEl.value = 'default';
+                    updateCategoryPillsUI('All');
+                    syncSearchInputs('');
+                });
+
+                // Mobile Menu Drawer Toggle
+                document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+                    document.getElementById('mobile-drawer')?.classList.toggle('hidden');
+                });
+
+                // Delegated Product Grid Clicks (Quick View & Quick Add)
+                const handleProductGridClick = (e) => {
+                    const qvBtn = e.target.closest('.qv-trigger');
+                    if (qvBtn) {
+                        const id = qvBtn.getAttribute('data-qv-id');
+                        const prod = state.products.find((p) => p.id === id);
+                        if (prod) openQuickView(prod);
+                        return;
+                    }
+
+                    const addBtn = e.target.closest('.quick-add-btn');
+                    if (addBtn) {
+                        const id = addBtn.getAttribute('data-add-id');
+                        const prod = state.products.find((p) => p.id === id);
+                        if (prod) {
+                            addToCart(prod, (prod.sizes && prod.sizes[0]) || 'M', 1);
+                        }
+                    }
+                };
+
+                document.getElementById('new-arrivals-grid')?.addEventListener('click', handleProductGridClick);
+                document.getElementById('featured-products-grid')?.addEventListener('click', handleProductGridClick);
+
+                // Quick View Modal Controls
+                document.getElementById('qv-close-btn')?.addEventListener('click', () => hideModal('quick-view-modal'));
+                document.getElementById('quick-view-modal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'quick-view-modal') hideModal('quick-view-modal');
+                });
+
+                document.getElementById('qv-sizes-container')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.qv-size-btn');
+                    if (!btn) return;
+                    const sz = btn.getAttribute('data-qv-size');
+                    if (!sz) return;
+                    state.quickViewSize = sz;
+                    document.querySelectorAll('.qv-size-btn').forEach((b) => {
+                        const active = b === btn;
+                        b.className = active
+                            ? 'qv-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors bg-brandPink text-white'
+                            : 'qv-size-btn px-3.5 py-1.5 rounded-full text-xs font-bold cursor-pointer transition-colors bg-gray-100 hover:bg-gray-200 text-gray-800';
+                    });
+                });
+
+                document.getElementById('qv-qty-minus')?.addEventListener('click', () => {
+                    state.quickViewQty = Math.max(1, state.quickViewQty - 1);
+                    document.getElementById('qv-qty-value').textContent = String(state.quickViewQty);
+                });
+                document.getElementById('qv-qty-plus')?.addEventListener('click', () => {
+                    state.quickViewQty += 1;
+                    document.getElementById('qv-qty-value').textContent = String(state.quickViewQty);
+                });
+                document.getElementById('qv-add-to-cart-btn')?.addEventListener('click', () => {
+                    if (state.quickViewProduct) {
+                        addToCart(state.quickViewProduct, state.quickViewSize, state.quickViewQty);
+                        hideModal('quick-view-modal');
+                    }
+                });
+
+                // Deals of the Week Buttons
+                const dealProduct = {
+                    id: 'p-deal-urban-coat',
+                    name: 'Classic Urban Overcoat',
+                    category: "Men's",
+                    price: 38.0,
+                    oldPrice: 58.0,
+                    rating: 5,
+                    sizes: ['M', 'L', 'XL'],
+                    image: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?auto=format&fit=crop&w=600&q=80',
+                    description: 'ឈុតប្រូម៉ូសិនប្រចាំសប្តាហ៍ Classic Urban Overcoat បញ្ចុះតម្លៃពិសេស 35%។',
+                };
+                document.getElementById('deal-add-to-cart-btn')?.addEventListener('click', () => {
+                    addToCart(dealProduct, 'L', 1);
+                    openCartDrawer();
+                });
+                document.getElementById('deal-quick-view-btn')?.addEventListener('click', () => {
+                    openQuickView(dealProduct);
+                });
+
+                // Add Product Modal Triggers
+                const openAddModal = () => showModal('add-product-modal');
+                document.getElementById('open-add-product-btn')?.addEventListener('click', openAddModal);
+                document.getElementById('hero-add-product-btn')?.addEventListener('click', openAddModal);
+                document.getElementById('footer-add-product-btn')?.addEventListener('click', openAddModal);
+                document.getElementById('add-product-close-btn')?.addEventListener('click', () => hideModal('add-product-modal'));
+                document.getElementById('add-product-cancel-btn')?.addEventListener('click', () => hideModal('add-product-modal'));
+                document.getElementById('add-product-modal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'add-product-modal') hideModal('add-product-modal');
+                });
+
+                // Blog Modal Controls
+                document.getElementById('blog-cards-grid')?.addEventListener('click', (e) => {
+                    const btn = e.target.closest('.read-blog-btn');
+                    if (!btn) return;
+                    const id = btn.getAttribute('data-blog-id');
+                    const post = BLOG_POSTS.find((b) => b.id === id);
+                    if (!post) return;
+                    document.getElementById('blog-modal-img').src = post.image;
+                    document.getElementById('blog-modal-date').textContent = post.date;
+                    document.getElementById('blog-modal-title').textContent = post.title;
+                    document.getElementById('blog-modal-body').innerHTML = post.content
+                        .map((p) => `<p>${p}</p>`)
+                        .join('');
+                    showModal('blog-modal');
+                });
+                document.getElementById('blog-close-btn')?.addEventListener('click', () => hideModal('blog-modal'));
+                document.getElementById('blog-modal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'blog-modal') hideModal('blog-modal');
+                });
+
+                // Publish Guide Modal Controls
+                const openPublishModal = () => showModal('publish-guide-modal');
+                document.getElementById('open-publish-guide-btn')?.addEventListener('click', openPublishModal);
+                document.getElementById('mobile-publish-guide-btn')?.addEventListener('click', () => {
+                    document.getElementById('mobile-drawer')?.classList.add('hidden');
+                    openPublishModal();
+                });
+                document.getElementById('footer-publish-guide-btn')?.addEventListener('click', openPublishModal);
+                document.getElementById('publish-guide-close-btn')?.addEventListener('click', () => hideModal('publish-guide-modal'));
+                document.getElementById('publish-guide-done-btn')?.addEventListener('click', () => hideModal('publish-guide-modal'));
+                document.getElementById('publish-guide-modal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'publish-guide-modal') hideModal('publish-guide-modal');
+                });
+                document.querySelectorAll('.publish-tab-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        selectPublishTab(btn.getAttribute('data-publish-tab') || 'netlify');
+                    });
+                });
+                document.getElementById('copy-html-source-btn')?.addEventListener('click', copyFullHtmlCode);
+
+                // Cart Drawer Controls
+                document.getElementById('open-cart-btn')?.addEventListener('click', openCartDrawer);
+                document.getElementById('footer-open-cart-btn')?.addEventListener('click', openCartDrawer);
+                document.getElementById('close-cart-btn')?.addEventListener('click', closeCartDrawer);
+                document.getElementById('cart-drawer-backdrop')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'cart-drawer-backdrop') closeCartDrawer();
+                });
+
+                document.getElementById('cart-items-container')?.addEventListener('click', (e) => {
+                    const qtyBtn = e.target.closest('.cart-qty-btn');
+                    if (qtyBtn) {
+                        const idx = parseInt(qtyBtn.getAttribute('data-cart-idx'), 10);
+                        const delta = parseInt(qtyBtn.getAttribute('data-delta'), 10);
+                        updateCartQty(idx, delta);
+                        return;
+                    }
+                    const remBtn = e.target.closest('.cart-remove-btn');
+                    if (remBtn) {
+                        const idx = parseInt(remBtn.getAttribute('data-remove-idx'), 10);
+                        removeCartItem(idx);
+                    }
+                });
+
+                // Checkout Modal Controls
+                document.getElementById('open-checkout-btn')?.addEventListener('click', openCheckoutModal);
+                document.getElementById('checkout-close-btn')?.addEventListener('click', () => hideModal('checkout-modal'));
+                document.getElementById('checkout-modal')?.addEventListener('click', (e) => {
+                    if (e.target.id === 'checkout-modal') hideModal('checkout-modal');
+                });
+                document.querySelectorAll('.pay-method-btn').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        selectPaymentMethod(btn.getAttribute('data-pay-method') || 'khqr');
+                    });
+                });
+                document.getElementById('checkout-form')?.addEventListener('submit', handleCheckoutSubmit);
+
+                document.getElementById('copy-receipt-btn')?.addEventListener('click', () => {
+                    const text = document.getElementById('receipt-content')?.innerText || '';
+                    const temp = document.createElement('textarea');
+                    temp.value = text;
+                    document.body.appendChild(temp);
+                    temp.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('បានចម្លងវិក្កយបត្រ!');
+                    } catch (_err) {
+                        showToast('មិនអាចចម្លងវិក្កយបត្របានទេ។');
+                    }
+                    document.body.removeChild(temp);
+                });
+
+                document.getElementById('print-receipt-btn')?.addEventListener('click', () => {
+                    window.print();
+                });
+
+                document.getElementById('receipt-done-btn')?.addEventListener('click', () => {
+                    hideModal('checkout-modal');
+                });
+
+                // Newsletter Form
+                document.getElementById('newsletter-form')?.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const input = document.getElementById('newsletter-email-input');
+                    const email = (input?.value || '').trim();
+                    if (email) {
+                        showToast(`អរគុណ! បានចុះឈ្មោះអ៊ីមែល ${email} ទទួលប្រូម៉ូសិន។`);
+                        if (input) input.value = '';
+                    }
+                });
+
+                // Escape key closes any open modal or cart drawer
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') {
+                        hideModal('quick-view-modal');
+                        hideModal('add-product-modal');
+                        hideModal('blog-modal');
+                        hideModal('publish-guide-modal');
+                        hideModal('checkout-modal');
+                        closeCartDrawer();
+                    }
+                });
+            }
+
+            // Initialize Application
+            window.addEventListener('DOMContentLoaded', () => {
+                const yearEl = document.getElementById('current-year');
+                if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+                initAddProductModal();
+                renderNewArrivals();
+                renderFeaturedProducts();
+                renderBlogSection();
+                renderCart();
+                startCountdownTimer();
+                bindEvents();
+            });
+        })();
+    </script>
+</body>
+</html>
